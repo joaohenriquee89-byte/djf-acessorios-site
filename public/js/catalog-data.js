@@ -47,12 +47,12 @@ const P=[
 {"id":"pb-35","c":"eletronicos","s":"tradicional","n":"Power Bank A’GOLD Turbo 10.000 mAh","p":199.9,"d":"Power bank de 10.000 mAh com Turbo 22,5 W PD, display digital e cabo integrado."},
 {"id":"pb-17","c":"eletronicos","s":"tradicional","n":"Power Bank A’GOLD Pro 10.000 mAh com 4 cabos","p":249.9,"d":"Power bank de 10.000 mAh com carregamento sem fio e 4 cabos integrados."},
 {"id":"pb-magsafe","c":"eletronicos","s":"magsafe","n":"Power Bank MagSafe Premium","p":399.9,"d":"Power bank magnético compatível com MagSafe, da linha premium.","dest":1},
-{"id":"pb-agold-225","c":"eletronicos","s":"tradicional","n":"Power Bank A’GOLD 22,5 W Compacto","p":199.9,"ap":1,"d":"Power bank compacto A’GOLD com carregamento rápido de 22,5 W.","novo":1},
+{"id":"pb-agold-225","c":"eletronicos","s":"tradicional","n":"Power Bank A’GOLD 22,5 W Compacto","p":229.9,"d":"Power bank compacto A’GOLD com carregamento rápido de 22,5 W.","novo":1},
+{"id":"pb-agold-display","c":"eletronicos","s":"tradicional","n":"Power Bank A’GOLD com Display de Bateria","p":229.9,"d":"Power bank A’GOLD com display que indica a carga restante em 25%, 50% e 75%.","novo":1},
+{"id":"pb-hmaston-225","c":"eletronicos","s":"tradicional","n":"Power Bank H’MASTON 22,5 W Super Fast Charging","p":229.9,"d":"Power bank H’MASTON com carregamento super rápido de 22,5 W e display digital de bateria, tensão e potência.","novo":1},
 {"id":"pb-kaidi","c":"eletronicos","s":"tradicional","n":"Power Bank KAIDI com Display Digital","p":199.9,"ap":1,"d":"Power bank KAIDI de corpo compacto, com display digital que mostra a tensão de saída.","novo":1},
 {"id":"pb-agold-pro-sf","c":"eletronicos","s":"tradicional","n":"Power Bank A’GOLD Pro com Carregador Sem Fio","p":199.9,"ap":1,"d":"Power bank A’GOLD Pro com área de carregamento sem fio de 10 W e indicador digital de bateria.","novo":1},
-{"id":"pb-agold-display","c":"eletronicos","s":"tradicional","n":"Power Bank A’GOLD com Display de Bateria","p":199.9,"ap":1,"d":"Power bank A’GOLD com display que indica a carga restante em 25%, 50% e 75%.","novo":1},
 {"id":"pb-agold-10k-inducao","c":"eletronicos","s":"tradicional","n":"Power Bank A’GOLD 10.000 mAh por Indução","p":199.9,"ap":1,"d":"Power bank ultrafino de 10.000 mAh, com carregamento por indução, saída de 22,5 W e PD 3.0.","novo":1},
-{"id":"pb-hmaston-225","c":"eletronicos","s":"tradicional","n":"Power Bank H’MASTON 22,5 W Super Fast Charging","p":199.9,"ap":1,"d":"Power bank H’MASTON com carregamento super rápido de 22,5 W e display digital de bateria, tensão e potência.","novo":1},
 {"id":"fone-b06b","c":"fones","s":"semfio","n":"Fone Bluetooth A’GOLD Plus FN-B06B","p":79.9,"d":"Fone de ouvido sem fio com Bluetooth 5.4, som HiFi e estojo com display digital.","ent":1},
 {"id":"fone-bt4","c":"fones","s":"semfio","n":"Fone Bluetooth A’GOLD Pro FN-BT4","p":99.9,"d":"Fone de ouvido sem fio com Bluetooth 5.4, som HiFi e controle por toque.","t":"Bluetooth 5.4"},
 {"id":"fone-ba5","c":"fones","s":"semfio","n":"Fone Bluetooth A’GOLD Plus FN-BA5","p":129.9,"d":"Fone de ouvido sem fio com estojo carregador e cordão."},
@@ -73,5 +73,5 @@ const P=[
 {"id":"hub-usb","c":"hub","n":"Super Hub USB com 4 portas USB 3.0","p":99.9,"d":"Hub USB com 4 portas USB 3.0 para ligar vários aparelhos de uma vez."},
 {"id":"carr-veic","c":"outros","s":"veiculares","n":"Kit Carregador Veicular A’GOLD Turbo PD 60W","p":99.9,"d":"Carregador veicular Turbo PD de 60 W com exibição de LED e cabo incluso.","t":"60 W"},
 {"id":"ger-capacete","c":"outros","s":"tecnologicos","n":"Fone de Capacete Bluetooth A’GOLD MCF-36","p":149.9,"d":"Fone de ouvido bluetooth para capacete, com resistência a água IPX4 e assistente de voz.","t":"IPX4"},
-{"id":"baba-cam01","c":"outros","s":"tecnologicos","n":"Babá Eletrônica CAM-01","p":299.9,"ap":1,"d":"Babá eletrônica com câmera e monitor portátil de tela colorida para acompanhar o bebê de outro cômodo.","novo":1}
+{"id":"baba-cam01","c":"outros","s":"tecnologicos","n":"Babá Eletrônica CAM-01","p":299.9,"d":"Babá eletrônica com câmera e monitor portátil de tela colorida para acompanhar o bebê de outro cômodo.","novo":1}
 ];
