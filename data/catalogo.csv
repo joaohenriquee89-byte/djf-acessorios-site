@@ -1,6 +1,5 @@
 id;categoria;linha;nome;preco;a_partir_de;premium;entrada;novo;estoque;promocao;promocao_ate;foto_de;selo;descricao
 pel-3d;peliculas;vidro;Película de Vidro 3D;49,9;sim;;sim;;;;;;;Película de vidro 3D com alta transparência e sensibilidade ao toque.
-pel-fosca;peliculas;vidro;Película de Vidro Fosca;59,9;sim;;;;;;;;;Película de vidro com acabamento fosco, que reduz reflexos e marcas de dedo.
 pel-camera;peliculas;vidro;Protetor de Câmera HUANG iPhone 17 Pro Max;69,9;;;;;;;;;;Protetor de lentes AR+AF para iPhone 17 Pro Max, nas cores laranja e prata.
 pel-ceramics;peliculas;ceramica;Película de Cerâmica;99,9;sim;;;;;;;;;Película Film Ceramics para iPhone 16 Pro Max e 17 Pro Max, nas versões privacidade, HD e 3D.
 pel-hidrogel;peliculas;hidrogel;Película de Hidrogel;149,9;sim;sim;;;;;;;;Película de hidrogel HUANG com corte automático, disponível na versão fosca.
@@ -28,7 +27,6 @@ cp-couro-caramelo;capinhas;couro;Capa Couro Caramelo;179,9;;sim;;;;;;;;Capa com 
 cp-couro-azul;capinhas;couro;Capa Couro Azul;179,9;;sim;;;;;;;;Capa com acabamento em couro, na cor azul.
 cp-transp-anel;capinhas;magsafe;Capa Transparente com Anel Preto;129,9;;sim;;;;;;;;Capa compatível com MagSafe, transparente, com detalhe em anel preto.
 cp-transp-laranja;capinhas;magsafe;Capa Transparente Laranja com Anel;139,9;;sim;;;;;;;;Capa compatível com MagSafe, transparente, com detalhe em anel laranja.
-cab-micro;cabos;;Cabo Micro USB;69,9;;;sim;;;;;;;Cabo Micro USB para carga e transferência de dados.
 cab-usb;cabos;;Cabo USB;79,9;;;;;;;;;;Cabo USB para carga e transferência de dados.
 cab-lightning;cabos;;Cabo Lightning;89,9;;;;;;;;;;Cabo Lightning para carga e transferência de dados.
 cab-usbc;cabos;;Cabo USB-C;99,9;;;;;;;;cabo-nylon;;Cabo USB para USB-C de 1 metro, para carga e dados.
