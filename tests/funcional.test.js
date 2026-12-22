@@ -4,7 +4,7 @@ const { carregar } = require("./helpers/site");
 const base = carregar("home");
 const g = base.avaliar;
 const P = g("P"), C = g("C"), SEO = g("SEO"), ART = g("ART");
-const rotas = ["home", "loja", "ofertas", "sobre", "depoimentos", "contato", "blog", "privacidade", ...Object.keys(SEO), ...Object.keys(C).map((k) => "loja-" + k), ...P.map((p) => "produto-" + p.id), ...ART.map((a) => "blog-" + a.id)];
+const rotas = ["home", "loja", "ofertas", "sobre", "depoimentos", "contato", "blog", "garantia", "privacidade", ...Object.keys(SEO), ...Object.keys(C).map((k) => "loja-" + k), ...P.map((p) => "produto-" + p.id), ...ART.map((a) => "blog-" + a.id)];
 
 t("todas as rotas renderizam sem lixo", () => {
   for (const r of rotas) {
