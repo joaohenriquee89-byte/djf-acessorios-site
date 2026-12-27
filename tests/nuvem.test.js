@@ -15,6 +15,17 @@ t("nuvem: 7 acessórios, todos produtos reais do catálogo (sem foto, só ícone
   igual(a.doc.querySelectorAll("[data-nuvem] svg.nv-sv .a").length, 7, "faltam camadas do acessório no celular");
   igual(a.erros.length, 0, a.erros.join(" | "));
 });
+t("nuvem: é o topo da home e substitui o celular antigo (um dispositivo só)", () => {
+  const a = carregar("home");
+  const main = a.doc.querySelector("main") || a.doc.body;
+  const primeira = main.querySelector("section");
+  verdade(primeira && primeira.hasAttribute("data-nuvem"), "a nuvem deve ser a primeira seção da home");
+  igual(a.doc.querySelectorAll(".hero, .phone, .ha, .himg").length, 0, "o celular/hero antigo não pode existir");
+  igual(a.doc.querySelectorAll("h1").length, 1, "deve haver um único h1");
+  verdade(/Proteção que acompanha/.test(a.doc.querySelector("h1").textContent));
+  verdade(a.doc.querySelector('[data-nuvem] .nv-st[data-flux="hero"]'), "linhas de fundo ficam no palco fixo");
+  verdade(a.doc.querySelector('.nv-lk a[href="#loja"]'), "falta o caminho para a coleção");
+});
 t("nuvem: só na home; película e kit antigos não existem mais", () => {
   const a = carregar("home");
   igual(a.doc.querySelectorAll("[data-nuvem]").length, 1);
@@ -60,8 +71,8 @@ t("nuvem: acessível (botões reais, rótulos) e respeita 'reduzir movimento'", 
   const a = carregar("home");
   for (const c of a.doc.querySelectorAll(".nv-c")) { igual(c.tagName, "BUTTON"); verdade(/ver como fica/.test(c.getAttribute("aria-label")), "rótulo ausente"); }
   const js = ler("js/nuvem.js");
-  verdade(/prefers-reduced-motion/.test(js) && /passeio\(\)[^}]*!reduz\(\)|!mexeu && !reduz\(\)/.test(js), "passeio automático deve respeitar reduzir movimento");
-  verdade(/IntersectionObserver/.test(js), "deve pausar fora da tela");
+  verdade(/prefers-reduced-motion/.test(js) && /reduz\(\) \|\| !window\.requestAnimationFrame/.test(js), "deve respeitar reduzir movimento");
+  verdade(!/setInterval/.test(js), "sem temporizador: só rolagem e toque movem a seção");
   const b = carregar("home", { antes: (w) => { w.matchMedia = () => ({ matches: true }); } });
   verdade(b.doc.querySelector("[data-nuvem]").classList.contains("ready"), "no modo reduzido deve ficar pronto sem animar");
 });
@@ -72,4 +83,21 @@ t("nuvem: sem dependências externas, sem script inline, sem cor fora da paleta"
   verdade(css.length > 800, "CSS da nuvem ausente");
   verdade(!/#39ff14/i.test(css + js), "cor fora da paleta");
   verdade(/<script[^>]*src="js\/nuvem\.js"[^>]*defer/.test(ler("index.html")));
+});
+t("nuvem: a rolagem escolhe o acessório (0 no começo, último no fim, só avança)", () => {
+  const a = carregar("home");
+  const pr = (top) => a.avaliar(`nuvemProgress(${top},2400,700,64)`);
+  igual(pr(200), 0); igual(pr(64), 0); igual(pr(64 - 1700), 1); verdade(pr(-500) > 0 && pr(-500) < 1);
+  igual(a.avaliar("nuvemIndex(0,7)"), 0); igual(a.avaliar("nuvemIndex(1,7)"), 6); igual(a.avaliar("nuvemIndex(0.5,7)"), 3);
+  let ant = 0;
+  for (let i = 0; i <= 100; i++) { const n = a.avaliar(`nuvemIndex(${i / 100},7)`); verdade(n >= ant && n <= 6, "índice só pode crescer até 6"); ant = n; }
+});
+t("nuvem: fica fixa na tela só com CSS sticky (sem sequestrar a rolagem) e curta", () => {
+  const css = ler("css/styles.css"), js = ler("js/nuvem.js");
+  verdade(/\.nvs \.nv-st\{position:sticky/.test(css), "palco deve usar position:sticky");
+  const m = css.match(/height:calc\(var\(--sh\) \+ (\d+)svh\)/);
+  verdade(m && parseInt(m[1], 10) <= 220, "rolagem fixa longa demais: " + (m && m[1]));
+  verdade(!/preventDefault|scrollTo\(|scrollBy\(|wheel|touchmove/.test(js), "não pode sequestrar a rolagem");
+  const nvs = (css.match(/\.nvs\{[^}]*\}/) || [""])[0];
+  verdade(nvs && !/overflow/.test(nvs), "a faixa alta (.nvs) não pode ter overflow, senão o sticky quebra");
 });

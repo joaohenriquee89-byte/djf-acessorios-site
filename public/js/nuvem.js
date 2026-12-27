@@ -1,7 +1,8 @@
-/* "Escolha o seu acessório" — celular fixo no centro e 7 ícones girando em volta (nuvem 3D leve, sem bibliotecas).
-   Tocar num ícone leva-o para a frente, o acessório se junta ao celular desenhado e o painel mostra nome, para que
-   serve, preço real do catálogo e dois botões (Ver produto / WhatsApp). Sem fotos: só ícones e desenho em SVG.
-   Sozinha, a seção passa pelos acessórios até o primeiro toque. Respeita prefers-reduced-motion. Só na home. */
+/* Topo da home — celular fixo no centro e 7 ícones girando em volta (nuvem 3D leve, sem bibliotecas).
+   A seção fica "grudada" na tela enquanto a página rola (CSS sticky, rolagem normal do navegador): a cada trecho
+   da rolagem o próximo acessório vem para a frente e se junta ao celular desenhado. Tocar num ícone escolhe na hora.
+   O painel mostra nome, para que serve, preço real do catálogo e botões (Ver produto / WhatsApp). Sem fotos: só ícones
+   e desenho em SVG. Respeita prefers-reduced-motion. Só na home. */
 (function () {
   "use strict";
   /* Produtos reais do catálogo (data/catalogo.csv). Para trocar um item, mude o id. */
@@ -39,8 +40,8 @@
     return '<div class="nv-pn"><small class="nv-k">' + esc(it.k.rot) + '</small><h3 class="nv-n">' + esc(it.p.n) + '</h3><p class="nv-s">' + esc(it.k.serve) + "</p>" +
       (it.p.d ? '<p class="nv-d">' + esc(it.p.d) + "</p>" : "") + '<div class="nv-pr">' + preco(it.p) + "</div>" +
       '<div class="row"><a class="btn o" href="#produto-' + esc(it.p.id) + '">Ver produto</a>' +
-      '<a class="btn" target="_blank" rel="noopener noreferrer" href="' + zap(it, "PE") + '">Chamar no WhatsApp</a></div>' +
-      '<a class="nv-al" target="_blank" rel="noopener noreferrer" href="' + zap(it, "AL") + '">ou fale com o Pátio Maceió (AL)</a></div>';
+      '<a class="btn" target="_blank" rel="noopener noreferrer" href="' + zap(it, "PE") + '"><span class="nv-x">Chamar no </span>WhatsApp</a></div>' +
+      '<div class="nv-lk"><a href="#loja">Explorar coleção</a><a target="_blank" rel="noopener noreferrer" href="' + zap(it, "AL") + '">ou WhatsApp do Pátio Maceió (AL)</a></div></div>';
   }
 
   /* O celular e as sete peças que se juntam a ele (cada <g class="a a-..."> aparece quando o acessório é escolhido). */
@@ -67,18 +68,27 @@
     var chips = its.map(function (it, n) {
       return '<button type="button" class="nv-c" data-i="' + n + '" aria-pressed="' + (n === 0 ? "true" : "false") + '" aria-label="' + esc(it.k.rot) + ': ver como fica no celular"><span class="nv-ic">' + icone(it.k.k) + '</span><span class="nv-lb">' + esc(it.k.rot) + "</span></button>";
     }).join("");
-    return '<section class="nvs" data-nuvem data-sel="' + its[0].k.k + '" aria-label="Escolha o seu acessório"><div class="w">' +
-      '<div class="nv-hd"><div class="eb">Escolha o seu acessório</div><h2>Seu celular, completo.</h2><p class="nv-cap">Toque num ícone e veja como ele se junta ao celular.</p></div>' +
-      '<div class="nv-ar"><div class="nv-ph">' + celular() + "</div>" + chips + '</div><div class="nv-pw">' + painel(its[0]) + "</div></div></section>";
+    return '<section class="nvs" data-nuvem data-sel="' + its[0].k.k + '" aria-label="DJF Acessórios"><div class="nv-st" data-flux="hero"><div class="w nv-in">' +
+      '<div class="nv-hd"><div class="eb">DJF Acessórios</div><h1>Proteção que acompanha o <em>seu ritmo.</em></h1><p class="nv-cap">Role a página ou toque num ícone.</p></div>' +
+      '<div class="nv-ar"><div class="nv-ph">' + celular() + "</div>" + chips + '</div><div class="nv-pw">' + painel(its[0]) + "</div></div></div></section>";
   };
 
   /* ---- movimento ---- */
   var TAU = Math.PI * 2, FRENTE = -0.9; /* ângulo em que o escolhido fica: à frente, um pouco à esquerda */
   var YS = [-0.3, 0.2, -0.06, 0.34, -0.36, 0.08, 0.3]; /* alturas (fração da meia-altura) de cada ícone na órbita */
   var reduz = function () { try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; } };
-  var EL = null, AR = null, PW = null, CH = [], ITS = [], N = 0, sel = 0, rot = 0, rotT = 0, raf = 0, timer = 0, io = null, mexeu = false, A = 0, H = 0, ligado = false;
+  var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
+  var EL = null, ST = null, AR = null, CH = [], ITS = [], N = 0, sel = 0, rot = 0, rotT = 0, raf = 0, tick = 0, scrI = -1, A = 0, H = 0, ligado = false;
 
-  function medir() { if (!AR) return; var r = AR.getBoundingClientRect(); A = r.width; H = r.height; }
+  /* Progresso da rolagem dentro da seção: 0 quando ela gruda no topo, 1 quando está prestes a soltar. */
+  window.nuvemProgress = function (top, h, stageH, hh) { return clamp((hh - top) / ((h - stageH) || 1), 0, 1); };
+  /* Qual acessório (0 a N-1) fica à frente para um progresso p. */
+  window.nuvemIndex = function (p, n) { return Math.min(n - 1, Math.floor(p * n)); };
+
+  function medir() {
+    if (!AR) return; var r = AR.getBoundingClientRect(); A = r.width; H = r.height;
+    var b = document.querySelector(".bar"); if (EL) EL.style.setProperty("--bar", (b ? b.offsetHeight : 0) + "px"); /* a faixa "Lojas no Shopping…" rola junto: desconta para a seção caber na 1ª tela */
+  }
   function posicionar() {
     if (!CH.length) return;
     var rx = Math.max(0, A / 2 - 36), ry = Math.max(0, H / 2 - 46);
@@ -104,33 +114,41 @@
     sel = i; EL.setAttribute("data-sel", ITS[i].k.k);
     for (var j = 0; j < N; j++) CH[j].setAttribute("aria-pressed", j === i ? "true" : "false");
     var pw = EL.querySelector(".nv-pw");
-    if (pw) { pw.innerHTML = painel(ITS[i]); }
+    if (pw) pw.innerHTML = painel(ITS[i]);
     alvo();
     if (reduz() || !window.requestAnimationFrame) { rot = rotT; posicionar(); } else if (!raf) raf = requestAnimationFrame(quadro);
   }
-  function parar() { if (timer) { clearInterval(timer); timer = 0; } }
-  function passeio() { if (!timer && !mexeu && !reduz()) timer = setInterval(function () { escolher((sel + 1) % N); }, 3800); }
+  /* Troca de acessório só quando a rolagem passa para um novo trecho; um toque vale até a próxima mudança de trecho. */
+  function rolagem() {
+    tick = 0;
+    if (!EL || !ST || !EL.isConnected || !N) return;
+    var r = EL.getBoundingClientRect(); if (!r.height) return;
+    var hh = parseFloat(window.getComputedStyle(ST).top) || 64;
+    /* Enquanto a seção está na tela, esconde os botões flutuantes (o painel já tem WhatsApp); eles voltam no resto do site. */
+    document.documentElement.classList.toggle("nv-on", r.bottom > hh + ST.offsetHeight * 0.6);
+    var i = window.nuvemIndex(window.nuvemProgress(r.top, r.height, ST.offsetHeight, hh), N);
+    if (i !== scrI) { scrI = i; escolher(i); }
+  }
+  function agenda() { if (!tick) tick = window.requestAnimationFrame ? requestAnimationFrame(rolagem) : (rolagem(), 0); }
   function tocou(e) {
     var b = e.target.closest ? e.target.closest(".nv-c") : null; if (!b || !EL.contains(b)) return;
-    mexeu = true; parar(); var pw = EL.querySelector(".nv-pw"); if (pw) pw.setAttribute("aria-live", "polite");
+    var pw = EL.querySelector(".nv-pw"); if (pw) pw.setAttribute("aria-live", "polite");
     escolher(parseInt(b.getAttribute("data-i"), 10) || 0);
   }
 
   window.nuvemSync = function () {
-    parar(); if (io) { io.disconnect(); io = null; } if (raf) { cancelAnimationFrame(raf); raf = 0; }
-    EL = document.querySelector("[data-nuvem]"); if (!EL) return;
-    AR = EL.querySelector(".nv-ar"); CH = EL.querySelectorAll(".nv-c"); ITS = dados(); N = Math.min(CH.length, ITS.length);
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    EL = document.querySelector("[data-nuvem]"); if (!EL) { document.documentElement.classList.remove("nv-on"); return; }
+    ST = EL.querySelector(".nv-st"); AR = EL.querySelector(".nv-ar"); CH = EL.querySelectorAll(".nv-c"); ITS = dados(); N = Math.min(CH.length, ITS.length);
     if (!N) return;
-    sel = 0; mexeu = false; medir(); alvo();
-    EL.querySelector(".nv-ar").addEventListener("click", tocou);
-    if (reduz() || !window.requestAnimationFrame) { rot = rotT; posicionar(); EL.classList.add("ready"); return; }
-    rot = rotT - 1.7; posicionar(); EL.classList.add("ready");
-    if ("IntersectionObserver" in window) {
-      io = new IntersectionObserver(function (es) {
-        if (es[0].isIntersecting) { if (!raf) raf = requestAnimationFrame(quadro); passeio(); } else parar();
-      }, { threshold: 0.35 });
-      io.observe(EL);
-    } else { raf = requestAnimationFrame(quadro); passeio(); }
-    if (!ligado) { ligado = true; window.addEventListener("resize", function () { medir(); posicionar(); }, { passive: true }); }
+    sel = 0; scrI = -1; medir(); alvo();
+    AR.addEventListener("click", tocou);
+    if (reduz() || !window.requestAnimationFrame) { rot = rotT; posicionar(); EL.classList.add("ready"); rolagem(); }
+    else { rot = rotT - 1.7; posicionar(); EL.classList.add("ready"); raf = requestAnimationFrame(quadro); rolagem(); }
+    if (!ligado) {
+      ligado = true;
+      window.addEventListener("scroll", agenda, { passive: true });
+      window.addEventListener("resize", function () { medir(); posicionar(); agenda(); }, { passive: true });
+    }
   };
 })();

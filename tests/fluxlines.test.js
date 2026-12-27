@@ -26,12 +26,6 @@ t("paleta oficial presente e verde antigo removido do CSS de uso", () => {
   verdade((css.match(/#39ff14/gi) || []).length === 1, "#39ff14 só como variável --g3");
 });
 t("FLUX.ativo=false desliga o efeito (config)", () => verdade(/const FLUX=\{ativo:true\}/.test(ler("js/config.js"))));
-t("slot de foto real no hero (HERO_IMG)", () => {
-  const a = carregar("home", { antes: () => {} });
-  verdade(a.doc.querySelector(".hero .phone"), "sem celular ilustrado por padrão");
-  const b = carregar("home"); b.avaliar('var _h=HERO_IMG'); // const não pode ser reatribuída; verifica o modelo do template
-  verdade(/HERO_IMG\?`<img class="himg"/.test(ler("js/app.js")), "template do slot ausente");
-});
 t("categorias em destaque aparecem primeiro na home", () => {
   const a = carregar("home"); const k = [...a.doc.querySelectorAll(".card.ct")].map((e) => e.getAttribute("href").slice(6));
   igual(k.slice(0, 7).join(","), a.avaliar("DEST_CAT").join(","));
