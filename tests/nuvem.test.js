@@ -93,7 +93,8 @@ t("nuvem: independente da rolagem — não prende a página, não troca sozinha 
   const css = ler("css/styles.css"), js = ler("js/nuvem.js");
   verdade(!/position:sticky/.test((css.match(/\.nvs[^{]*\{[^}]*\}/g) || []).join("")), "a seção do topo não pode ficar grudada");
   const nvs = (css.match(/\.nvs\{[^}]*\}/) || [""])[0];
-  verdade(/height:var\(--sh\)\}/.test(nvs), "a seção deve ter só a altura de uma tela");
+  verdade(/height:var\(--sh\)\}/.test(nvs) && !/\+\s*\d+s?vh/.test(nvs), "a seção deve ter só a altura de uma tela (sem rolagem extra)");
+  const pm = ler("css/premium.css"); verdade(/\.nvs\{height:auto;min-height:var\(--sh\)\}/.test(pm) && /\.nvs \.nv-st\{height:auto;min-height:var\(--sh\)/.test(pm), "o palco deve crescer com o conteúdo em telas baixas");
   verdade(!/preventDefault|scrollTo\(|scrollBy\(|wheel|touchmove/.test(js), "não pode sequestrar a rolagem");
   verdade(!/nuvemProgress|nuvemIndex|escolher\(i\);\s*\}\s*\n\s*\}/.test(js) , "não pode haver troca ligada à rolagem");
   const a = carregar("home"); const antes = a.doc.querySelector("[data-nuvem]").getAttribute("data-sel");
