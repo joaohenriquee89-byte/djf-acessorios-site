@@ -85,7 +85,7 @@
       return '<button type="button" class="nv-c" data-i="' + n + '" aria-pressed="' + (n === 0 ? "true" : "false") + '" aria-label="' + esc(it.k.rot) + ': ver como fica no celular"><span class="nv-ic">' + icone(it.k.k) + '</span><span class="nv-lb">' + esc(it.k.rot) + "</span></button>";
     }).join("");
     return '<section class="nvs" data-nuvem data-sel="' + its[0].k.k + '" aria-label="DJF Acessórios"><div class="nv-st" data-flux="hero"><div class="w nv-in">' +
-      '<div class="nv-hd"><div class="eb">DJF Acessórios</div><h1>Proteção que acompanha o <em>seu ritmo.</em></h1><p class="nv-cap">Arraste para girar ou toque num ícone.</p><button type="button" class="nv-rm" hidden>Seu aparelho pediu menos movimento. <u>Ativar animação</u></button></div>' +
+      '<div class="nv-hd"><div class="eb">DJF Acessórios</div><h1>Proteção que acompanha o <em>seu ritmo.</em></h1><p class="nv-cap"><span class="nv-t">Arraste para girar ou toque num ícone.</span><span class="nv-m">Passe o mouse sobre um ícone, arraste ou clique.</span></p><button type="button" class="nv-rm" hidden>Seu aparelho pediu menos movimento. <u>Ativar animação</u></button></div>' +
       '<div class="nv-ar"><div class="nv-ph">' + celular() + "</div>" + chips + '</div><div class="nv-pw">' + painel(its[0]) + "</div></div></div></section>";
   };
 
@@ -126,7 +126,7 @@
     rot += d * 0.085; posicionar(); raf = requestAnimationFrame(quadro);
   }
   function trocar(i) { /* muda o acessório escolhido (painel, desenho no celular, aria) sem mexer no giro */
-    sel = i; EL.setAttribute("data-sel", ITS[i].k.k);
+    sel = i; ultima = Date.now(); EL.setAttribute("data-sel", ITS[i].k.k);
     for (var j = 0; j < N; j++) CH[j].setAttribute("aria-pressed", j === i ? "true" : "false");
     var pw = EL.querySelector(".nv-pw");
     if (pw) pw.innerHTML = painel(ITS[i]);
@@ -144,12 +144,27 @@
   }
   /* Arrastar/deslizar o dedo (ou o mouse) para os lados gira a nuvem; ao soltar, o mais próximo da frente é escolhido.
      touch-action: pan-y no CSS deixa a rolagem vertical da página funcionar normalmente. */
-  var arr = null, foiArrasto = 0;
+  var arr = null, foiArrasto = 0, ultima = 0;
   function arrastaIni(e) {
     if (e.button > 0 || !e.isPrimary) return;
     arr = { x: e.clientX, y: e.clientY, rot0: rot, vx: 0, t: e.timeStamp || 0, lx: e.clientX, on: false, id: e.pointerId };
   }
+  /* Mouse (notebook): ficar com o mouse sobre um ícone (um instante) o traz para a frente. Passar rápido por cima não conta, e os ícones
+     que giram por baixo de um mouse parado também não: só vale se o mouse se mexeu e parou no ícone, com pausa entre trocas. */
+  var hov = -1, hovT = 0;
+  function passou(e) {
+    if (arr || e.pointerType !== "mouse" || e.buttons) return false;
+    var b = e.target.closest ? e.target.closest(".nv-c") : null;
+    if (!b || !EL.contains(b)) { clearTimeout(hovT); hov = -1; return false; }
+    var i = parseInt(b.getAttribute("data-i"), 10);
+    if (isNaN(i) || i === sel) { clearTimeout(hovT); hov = -1; return true; }
+    if (hov === i) return true;
+    hov = i; clearTimeout(hovT);
+    hovT = setTimeout(function () { if (hov === i && i !== sel && EL && EL.isConnected) { hov = -1; escolher(i); } }, Math.max(150, 650 - (Date.now() - ultima)));
+    return true;
+  }
   function arrastaMov(e) {
+    if (passou(e)) return;
     if (!arr || e.pointerId !== arr.id) return;
     var dx = e.clientX - arr.x;
     if (!arr.on) {

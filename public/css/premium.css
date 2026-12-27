@@ -203,3 +203,5 @@ html.fab-h .fab{opacity:0;transform:translateY(14px);pointer-events:none}
   .nv-rm{margin-left:0;padding-left:0}
 }
 @media(min-width:900px){.nv-ic{width:64px;height:64px}.nv-ic svg{width:30px;height:30px}.nv-lb{font-size:12px}}
+.nv-m{display:none}
+@media(hover:hover) and (pointer:fine){.nv-t{display:none}.nv-m{display:inline}.nv-c{cursor:pointer}}

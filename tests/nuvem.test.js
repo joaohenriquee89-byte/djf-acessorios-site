@@ -129,3 +129,18 @@ t("nuvem: se o sistema pede 'reduzir movimento', avisa e o botão 'Ativar anima�
   verdade(b.doc.querySelector(".nv-rm").hidden, "sem 'reduzir movimento' o aviso não aparece");
   igual(a.erros.length + b.erros.length, 0, a.erros.concat(b.erros).join(" | "));
 });
+
+t("nuvem: no notebook, parar o mouse sobre um ícone o traz para a frente (passar rápido ou girar por baixo não conta)", () => {
+  const fila = [];
+  const a = carregar("home", { antes: (w) => { w.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} }); w.setTimeout = (f, ms) => { fila.push({ f, ms }); return fila.length; }; w.clearTimeout = (id) => { if (fila[id - 1]) fila[id - 1].f = null; }; } });
+  const d = a.doc, w = a.w, chips = [...d.querySelectorAll(".nv-c")], el = d.querySelector("[data-nuvem]");
+  const mover = (alvo, tipo, buttons) => { const e = new w.Event("pointermove", { bubbles: true, cancelable: true }); Object.defineProperty(e, "timeStamp", { value: 1 }); Object.assign(e, { clientX: 50, clientY: 50, pointerId: 1, isPrimary: true, pointerType: tipo, buttons: buttons || 0 }); alvo.dispatchEvent(e); };
+  const rodar = () => { while (fila.length) { const x = fila.shift(); if (x.f) x.f(); } };
+  mover(chips[3], "touch"); rodar(); igual(el.getAttribute("data-sel"), "capinha", "toque não é 'passar o mouse'");
+  mover(chips[3], "mouse", 1); rodar(); igual(el.getAttribute("data-sel"), "capinha", "com botão apertado é arrasto, não hover");
+  mover(chips[3], "mouse"); mover(chips[4], "mouse"); mover(d.querySelector(".nv-ph"), "mouse"); rodar();
+  igual(el.getAttribute("data-sel"), "capinha", "passar rápido por cima (saiu do ícone antes de parar) não escolhe");
+  mover(chips[3], "mouse"); rodar(); igual(el.getAttribute("data-sel"), "powerbank", "parar o mouse sobre o ícone escolhe");
+  verdade(/nv-m/.test(d.querySelector(".nv-cap").innerHTML), "dica para mouse");
+  igual(a.erros.length, 0, a.erros.join(" | "));
+});
