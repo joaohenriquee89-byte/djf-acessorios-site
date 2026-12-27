@@ -5,7 +5,8 @@
     var d = document.documentElement, h = (location.hash || "").replace("#", "");
     if (h && h !== "home") return;
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (sessionStorage.getItem("djf-intro")) return;
+    var forca = /[?&]neon(=|&|$)/.test(location.search); // endereço com ?neon força o efeito (para testar)
+    if (!forca && sessionStorage.getItem("djf-intro")) return;
     sessionStorage.setItem("djf-intro", "1");
     d.classList.add("acende");
     setTimeout(function () { d.classList.remove("acende"); }, 600);

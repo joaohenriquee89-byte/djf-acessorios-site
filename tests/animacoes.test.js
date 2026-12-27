@@ -23,6 +23,11 @@ t("logo acende em até 0,5 s, sem tela de bloqueio e sem esconder conteúdo", ()
   verdade(!/(opacity:0|visibility:hidden|display:none)/.test(css.match(/@keyframes logoOn\{[^]*?\}\}/)[0]), "keyframes não podem esconder o logo");
   verdade(/\},\s*600\)/.test(js), "classe deve sair logo após a animação");
 });
+t("endereço com ?neon força o efeito do logo, sem mudar o comportamento normal", () => {
+  const js = ler("js/intro.js");
+  verdade(/\[\?&\]neon/.test(js) && /!forca && sessionStorage\.getItem/.test(js), "falta o gatilho ?neon");
+  verdade(js.indexOf("prefers-reduced-motion") < js.indexOf("forca"), "?neon não pode ignorar 'reduzir movimento'");
+});
 t("seção da película existe só na home e liga ao DOM sem erro", () => {
   const a = carregar("home");
   igual(a.doc.querySelectorAll("[data-pel]").length, 1);
