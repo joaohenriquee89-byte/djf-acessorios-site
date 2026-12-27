@@ -2,25 +2,26 @@ const { t, igual, verdade } = require("./helpers/harness");
 const { carregar, ler } = require("./helpers/site");
 
 const sessao = (w) => { const m = new Map(); Object.defineProperty(w, "sessionStorage", { value: { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) }, configurable: true }); return m; };
-const introLigada = (hash, antes) => { const a = carregar(hash, { antes: (w) => { sessao(w); if (antes) antes(w); } }); return a.doc.documentElement.classList.contains("intro-on"); };
+const introLigada = (hash, antes) => { const a = carregar(hash, { antes: (w) => { sessao(w); if (antes) antes(w); } }); return a.doc.documentElement.classList.contains("acende"); };
 
-t("abertura 'A placa acende': roda na home, 1x por sessão", () => {
+t("'A placa acende' (logo do topo): roda na home, 1x por sessão", () => {
   verdade(introLigada("home"), "deveria rodar na home");
   verdade(introLigada(""), "deveria rodar sem hash");
   const a = carregar("home", { antes: (w) => { const m = sessao(w); m.set("djf-intro", "1"); } });
-  verdade(!a.doc.documentElement.classList.contains("intro-on"), "não pode repetir na mesma sessão");
+  verdade(!a.doc.documentElement.classList.contains("acende"), "não pode repetir na mesma sessão");
 });
-t("abertura não roda em link direto (produto, loja) nem com 'reduzir movimento'", () => {
+t("animação do logo não roda em link direto (produto, loja) nem com 'reduzir movimento'", () => {
   verdade(!introLigada("produto-pb-35"), "não pode atrasar link de produto");
   verdade(!introLigada("loja-capinhas"), "não pode atrasar link de loja");
   verdade(!introLigada("home", (w) => { w.matchMedia = () => ({ matches: true }); }), "deve respeitar reduzir movimento");
 });
-t("abertura é pulável e tem plano B em CSS (nunca trava o site)", () => {
-  const css = ler("css/styles.css");
-  verdade(/html\.intro-on #intro\{[^}]*animation:introOut/.test(css), "falta saída automática em CSS");
-  verdade(/intro-skip/.test(ler("js/intro.js")) && /pointerdown/.test(ler("js/intro.js")), "falta pular com toque");
-  verdade(/#intro\{display:none/.test(css), "overlay deve começar escondido");
-  verdade(/aria-hidden="true"/.test(ler("index.html").match(/<div id="intro"[^>]*>/)[0]), "overlay deve ser aria-hidden");
+t("logo acende em até 0,5 s, sem tela de bloqueio e sem esconder conteúdo", () => {
+  const css = ler("css/styles.css"), idx = ler("index.html"), js = ler("js/intro.js");
+  verdade(!/id="intro"/.test(idx) && !/#intro\b/.test(css), "não pode existir overlay de abertura");
+  const m = css.match(/html\.acende header \.logo i\{animation:logoOn ([\d.]+)s/);
+  verdade(m && parseFloat(m[1]) <= 0.5, "animação deve durar no máximo 0,5 s");
+  verdade(!/(opacity:0|visibility:hidden|display:none)/.test(css.match(/@keyframes logoOn\{[^]*?\}\}/)[0]), "keyframes não podem esconder o logo");
+  verdade(/\},\s*600\)/.test(js), "classe deve sair logo após a animação");
 });
 t("seção da película existe só na home e liga ao DOM sem erro", () => {
   const a = carregar("home");
