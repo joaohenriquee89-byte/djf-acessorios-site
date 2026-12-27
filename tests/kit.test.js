@@ -43,8 +43,27 @@ t("kit: botões de WhatsApp usam os números oficiais e levam a lista real do ki
   verdade(al.startsWith("https://wa.me/" + WAS.AL + "?text="), "link AL errado");
   const msg = decodeURIComponent(pe.split("?text=")[1]);
   for (const id of IDS) { const n = a.avaliar(`P.filter(function(p){return p.id==="${id}"})[0].n`); verdade(msg.includes(n), "mensagem sem " + n); }
-  verdade(/confirmar a disponibilidade/i.test(msg), "mensagem deve pedir confirmação de disponibilidade");
+  verdade(/confirmar disponibilidade e compatibilidade/i.test(msg), "mensagem deve pedir disponibilidade e compatibilidade");
+  verdade(/Meu aparelho é:/.test(msg), "mensagem deve pedir o modelo do celular");
+  verdade(/Montei este kit no site da DJF/.test(msg), "mensagem deve identificar a origem");
+  verdade(!/\bdesconto\b|\d+\s?%/i.test(msg), "mensagem não pode prometer desconto");
   for (const l of links) { igual(l.getAttribute("target"), "_blank"); verdade(/noopener/.test(l.getAttribute("rel")), "falta noopener"); }
+});
+t("kit: WhatsApp aparece já no 1º item e a mensagem leva só o que já entrou", () => {
+  const a = carregar("home");
+  const css = ler("css/styles.css");
+  verdade(/\.kit\.has-case \.kit-cta\{opacity:1/.test(css), "botões devem aparecer com o 1º item");
+  verdade(!/\.kit\.fin\b/.test(css), "não pode depender do fim da rolagem");
+  const m2 = decodeURIComponent(a.avaliar('kitMsg(2,"PE")').split("?text=")[1]);
+  verdade(m2.includes("Capa Tecido Preto") && m2.includes("Película de Cerâmica"), "faltam os 2 primeiros");
+  verdade(!m2.includes("Headphone") && !m2.includes("Smartwatch"), "não pode listar o que ainda não entrou");
+  const m0 = decodeURIComponent(a.avaliar('kitMsg(0,"AL")').split("?text=")[1]);
+  verdade(m0.includes("Smartwatch PEJE"), "n=0 deve levar o kit inteiro");
+  verdade(a.avaliar('kitMsg(1,"AL")').startsWith("https://wa.me/" + WAS.AL + "?text="), "número de AL errado");
+});
+t("kit: rolagem curta (no máximo 2,5 telas)", () => {
+  const m = ler("css/styles.css").match(/\.kit\{position:relative;height:\d+vh;height:calc\(100svh \* ([\d.]+)\)/);
+  verdade(m && parseFloat(m[1]) <= 2.5, "seção longa demais: " + (m && m[1]));
 });
 t("kit: progresso e contagem de itens seguem a rolagem", () => {
   const a = carregar("home");
