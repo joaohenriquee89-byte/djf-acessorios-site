@@ -44,23 +44,35 @@
       '<div class="nv-lk"><a href="#loja">Explorar coleção</a><a target="_blank" rel="noopener noreferrer" href="' + zap(it, "AL") + '">ou WhatsApp do Pátio Maceió (AL)</a></div></div>';
   }
 
-  /* O celular e as sete peças que se juntam a ele (cada <g class="a a-..."> aparece quando o acessório é escolhido). */
+  /* O celular (vidro, titânio, ilha, reflexo) e as sete peças que se juntam a ele (cada <g class="a a-..."> aparece quando o acessório é escolhido).
+     Tudo em SVG estático: o "3D" é só uma inclinação por CSS ligada à rolagem (transform, sem filtro caro), leve para o iPhone. */
   function celular() {
     return '<svg class="nv-sv" viewBox="0 0 360 560" aria-hidden="true" focusable="false"><defs>' +
-      '<radialGradient id="nvw" cx=".8" cy="0" r="1"><stop offset="0" stop-color="#2f6200"/><stop offset=".55" stop-color="#0c1604"/><stop offset="1" stop-color="#050505"/></radialGradient>' +
-      '<linearGradient id="nvb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8ff4a"/><stop offset="1" stop-color="#6fc400"/></linearGradient>' +
-      '<linearGradient id="nvg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>' +
+      '<linearGradient id="nvf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a9a9a"/><stop offset=".22" stop-color="#2b2b2b"/><stop offset=".5" stop-color="#6c6c6c"/><stop offset=".78" stop-color="#1c1c1c"/><stop offset="1" stop-color="#8a8a8a"/></linearGradient>' +
+      '<radialGradient id="nvw" cx=".86" cy=".04" r="1.05"><stop offset="0" stop-color="#2f6000"/><stop offset=".5" stop-color="#0a1204"/><stop offset="1" stop-color="#040404"/></radialGradient>' +
+      '<linearGradient id="nvg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".42" stop-color="#fff" stop-opacity=".02"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>' +
+      '<linearGradient id="nvb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a5a5a"/><stop offset=".5" stop-color="#1a1a1a"/><stop offset="1" stop-color="#3c3c3c"/></linearGradient>' +
+      '<radialGradient id="nvs2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".85"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="nvl" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#4b63a8"/><stop offset=".5" stop-color="#0b1020"/><stop offset="1" stop-color="#000"/></radialGradient>' +
       '<clipPath id="nvc"><rect x="90" y="70" width="180" height="400" rx="27"/></clipPath></defs>' +
-      '<g class="a a-powerbank"><rect class="dk" x="236" y="150" width="108" height="250" rx="22"/><path class="ln" stroke-width="5" d="M318 220l-20 34h26l-20 34"/><path class="ln" stroke-width="4" d="M294 330h36M294 346h36M294 362h22"/></g>' +
+      '<ellipse cx="180" cy="508" rx="104" ry="13" fill="url(#nvs2)"/>' +
+      '<g class="a a-powerbank"><rect class="dk" x="236" y="150" width="108" height="250" rx="22"/><path class="ln gr" stroke-width="5" d="M318 220l-20 34h26l-20 34"/><path class="ln" stroke-width="4" d="M294 330h36M294 346h36M294 362h22"/></g>' +
       '<g class="a a-fone"><path class="ln" stroke-width="11" d="M62 296C50 120 112 22 180 22s130 98 118 274"/><rect class="dk" x="40" y="262" width="40" height="92" rx="18"/><rect class="dk" x="280" y="262" width="40" height="92" rx="18"/><path class="ln" stroke-width="3" d="M52 290v36M308 290v36"/></g>' +
-      '<rect class="bd" x="80" y="60" width="200" height="420" rx="36"/><rect class="sc" fill="url(#nvw)" x="90" y="70" width="180" height="400" rx="27"/><rect class="nt" x="152" y="80" width="56" height="16" rx="8"/>' +
-      '<text class="wm" x="180" y="250" text-anchor="middle">DJF</text><text class="sub" x="180" y="272" text-anchor="middle">ACESSÓRIOS</text>' +
-      '<g class="a a-pelicula"><g clip-path="url(#nvc)"><rect x="90" y="70" width="180" height="400" fill="url(#nvg)"/><rect class="nv-sheen" x="90" y="60" width="46" height="420"/></g>' +
+      '<rect x="76" y="132" width="5" height="30" rx="2.5" fill="url(#nvf)"/><rect x="76" y="176" width="5" height="52" rx="2.5" fill="url(#nvf)"/><rect x="279" y="170" width="5" height="64" rx="2.5" fill="url(#nvf)"/>' +
+      '<rect x="80" y="60" width="200" height="420" rx="36" fill="url(#nvf)"/><rect x="84" y="64" width="192" height="412" rx="32" fill="#060606"/>' +
+      '<rect class="sc" fill="url(#nvw)" x="90" y="70" width="180" height="400" rx="27"/>' +
+      '<g class="nv-ui"><text class="wm" x="180" y="252" text-anchor="middle">DJF</text><text class="sub" x="180" y="274" text-anchor="middle">ACESSÓRIOS</text>' +
+      '<rect x="106" y="85" width="3" height="5" rx="1" fill="#fff" opacity=".8"/><rect x="111" y="83" width="3" height="7" rx="1" fill="#fff" opacity=".8"/><rect x="116" y="81" width="3" height="9" rx="1" fill="#fff" opacity=".8"/>' +
+      '<rect x="232" y="82" width="22" height="9" rx="3" fill="none" stroke="#fff" stroke-opacity=".7"/><rect x="234" y="84" width="14" height="5" rx="1.5" fill="#fff" opacity=".8"/>' +
+      '<rect x="152" y="80" width="56" height="16" rx="8" fill="#000"/><circle cx="198" cy="88" r="4" fill="url(#nvl)"/>' +
+      '<rect x="150" y="452" width="60" height="4" rx="2" fill="#fff" opacity=".5"/></g>' +
+      '<g clip-path="url(#nvc)"><rect x="90" y="70" width="180" height="400" fill="url(#nvg)"/><rect class="nv-gl" x="90" y="60" width="60" height="420"/></g>' +
+      '<g class="a a-pelicula"><g clip-path="url(#nvc)"><rect x="90" y="70" width="180" height="400" fill="url(#nvg)"/></g>' +
       '<path class="ln" stroke-width="3" d="M96 100V82q0-6 6-6h18M264 100V82q0-6-6-6h-18M96 440v18q0 6 6 6h18M264 440v18q0 6-6 6h-18"/><rect class="pl" x="124" y="418" width="112" height="26" rx="13"/><text class="pill" x="180" y="435.5" text-anchor="middle">✓ Tela protegida</text></g>' +
-      '<g class="a a-capinha"><rect x="70" y="50" width="220" height="440" rx="44" fill="none" stroke="url(#nvb)" stroke-width="12"/><rect x="288" y="140" width="7" height="56" rx="3.5" fill="url(#nvb)"/><rect x="65" y="128" width="7" height="34" rx="3.5" fill="url(#nvb)"/></g>' +
-      '<g class="a a-smartwatch"><rect class="dk" x="285" y="352" width="34" height="176" rx="12"/><rect class="dk" x="268" y="402" width="68" height="76" rx="20"/><rect x="274" y="408" width="56" height="64" rx="15" fill="#050505"/><text class="wt" x="302" y="436" text-anchor="middle">10:09</text><path class="ln" stroke-width="2.5" d="M282 456h10l4-8 6 14 4-6h10"/></g>' +
+      '<g class="a a-capinha"><rect x="70" y="50" width="220" height="440" rx="44" fill="none" stroke="url(#nvb)" stroke-width="12"/><rect x="75.5" y="55.5" width="209" height="429" rx="38.5" fill="none" stroke="#9aff00" stroke-opacity=".55" stroke-width="1.2"/><rect x="288" y="140" width="7" height="56" rx="3.5" fill="url(#nvb)"/><rect x="65" y="128" width="7" height="34" rx="3.5" fill="url(#nvb)"/></g>' +
+      '<g class="a a-smartwatch"><rect class="dk" x="285" y="352" width="34" height="176" rx="12"/><rect class="dk" x="268" y="402" width="68" height="76" rx="20"/><rect x="274" y="408" width="56" height="64" rx="15" fill="#050505"/><text class="wt" x="302" y="436" text-anchor="middle">10:09</text><path class="ln gr" stroke-width="2.5" d="M282 456h10l4-8 6 14 4-6h10"/></g>' +
       '<g class="a a-cabo"><rect class="dk" x="162" y="474" width="36" height="20" rx="5"/><path class="ln" stroke-width="7" d="M180 494C180 548 120 520 78 546"/><rect class="dk" x="56" y="536" width="34" height="20" rx="5" transform="rotate(-28 73 546)"/></g>' +
-      '<g class="a a-carregador"><rect class="dk" x="162" y="474" width="36" height="20" rx="5"/><path class="ln" stroke-width="7" d="M180 494C180 540 212 532 238 532"/><rect class="dk" x="236" y="506" width="72" height="52" rx="14"/><path class="ln" stroke-width="3" d="M308 522h14M308 542h14"/><path class="ln" stroke-width="3.5" d="M276 520l-10 16h14l-10 16"/></g></svg>';
+      '<g class="a a-carregador"><rect class="dk" x="162" y="474" width="36" height="20" rx="5"/><path class="ln" stroke-width="7" d="M180 494C180 540 212 532 238 532"/><rect class="dk" x="236" y="506" width="72" height="52" rx="14"/><path class="ln" stroke-width="3" d="M308 522h14M308 542h14"/><path class="ln gr" stroke-width="3.5" d="M276 520l-10 16h14l-10 16"/></g></svg>';
   }
 
   window.nuvemHTML = function () {
@@ -126,7 +138,9 @@
     var hh = parseFloat(window.getComputedStyle(ST).top) || 64;
     /* Enquanto a seção está na tela, esconde os botões flutuantes (o painel já tem WhatsApp); eles voltam no resto do site. */
     document.documentElement.classList.toggle("nv-on", r.bottom > hh + ST.offsetHeight * 0.6);
-    var i = window.nuvemIndex(window.nuvemProgress(r.top, r.height, ST.offsetHeight, hh), N);
+    var pr = window.nuvemProgress(r.top, r.height, ST.offsetHeight, hh);
+    EL.style.setProperty("--p", pr.toFixed(3)); /* inclina o celular e move o reflexo conforme a rolagem (só transform, sem layout) */
+    var i = window.nuvemIndex(pr, N);
     if (i !== scrI) { scrI = i; escolher(i); }
   }
   function agenda() { if (!tick) tick = window.requestAnimationFrame ? requestAnimationFrame(rolagem) : (rolagem(), 0); }
