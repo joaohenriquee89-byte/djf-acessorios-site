@@ -180,3 +180,6 @@ html.fab-h .fab{opacity:0;transform:translateY(14px);pointer-events:none}
 .nvs.gira .nv-ar{cursor:grabbing}
 .nvs.gira .nv-ph{transition:none}
 @media(max-width:560px){.nv-cap{display:block;font-size:12px;margin-top:4px}}
+.nv-rm{display:block;margin:6px auto 0;background:none;color:#a9a9a9;font-size:12px;line-height:1.3;padding:6px 8px}
+.nv-rm[hidden]{display:none}
+.nv-rm u{color:#fff;text-underline-offset:3px}

@@ -85,14 +85,18 @@
       return '<button type="button" class="nv-c" data-i="' + n + '" aria-pressed="' + (n === 0 ? "true" : "false") + '" aria-label="' + esc(it.k.rot) + ': ver como fica no celular"><span class="nv-ic">' + icone(it.k.k) + '</span><span class="nv-lb">' + esc(it.k.rot) + "</span></button>";
     }).join("");
     return '<section class="nvs" data-nuvem data-sel="' + its[0].k.k + '" aria-label="DJF Acessórios"><div class="nv-st" data-flux="hero"><div class="w nv-in">' +
-      '<div class="nv-hd"><div class="eb">DJF Acessórios</div><h1>Proteção que acompanha o <em>seu ritmo.</em></h1><p class="nv-cap">Arraste para girar ou toque num ícone.</p></div>' +
+      '<div class="nv-hd"><div class="eb">DJF Acessórios</div><h1>Proteção que acompanha o <em>seu ritmo.</em></h1><p class="nv-cap">Arraste para girar ou toque num ícone.</p><button type="button" class="nv-rm" hidden>Seu aparelho pediu menos movimento. <u>Ativar animação</u></button></div>' +
       '<div class="nv-ar"><div class="nv-ph">' + celular() + "</div>" + chips + '</div><div class="nv-pw">' + painel(its[0]) + "</div></div></div></section>";
   };
 
   /* ---- movimento ---- */
   var TAU = Math.PI * 2, FRENTE = -0.9; /* ângulo em que o escolhido fica: à frente, um pouco à esquerda */
   var YS = [-0.3, 0.2, -0.06, 0.34, -0.36, 0.08, 0.3]; /* alturas (fração da meia-altura) de cada ícone na órbita */
-  var reduz = function () { try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; } };
+  /* "Reduzir movimento" do sistema (Windows: Efeitos de animação desligados; Mac/iPhone: Reduzir movimento) deixa tudo parado.
+     reduzSO() diz o que o sistema pediu; reduz() considera também o botão "Ativar animação" (guardado só neste aparelho). */
+  var reduzSO = function () { try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; } };
+  var forcar = function () { try { return window.localStorage.getItem("djf-anim") === "1"; } catch (e) { return false; } };
+  var reduz = function () { return reduzSO() && !forcar(); };
   var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
   var EL = null, ST = null, AR = null, CH = [], ITS = [], N = 0, sel = 0, rot = 0, rotT = 0, raf = 0, tick = 0, A = 0, H = 0, ligado = false;
 
@@ -191,6 +195,15 @@
     ST = EL.querySelector(".nv-st"); AR = EL.querySelector(".nv-ar"); CH = EL.querySelectorAll(".nv-c"); ITS = dados(); N = Math.min(CH.length, ITS.length);
     if (!N) return;
     sel = 0; medir(); alvo();
+    var rm = EL.querySelector(".nv-rm");
+    if (rm && reduzSO() && !forcar()) {
+      rm.hidden = false;
+      rm.addEventListener("click", function () {
+        try { window.localStorage.setItem("djf-anim", "1"); } catch (e) {}
+        rm.hidden = true;
+        if (window.requestAnimationFrame) { rot = rotT - 1.7; posicionar(); if (!raf) raf = requestAnimationFrame(quadro); }
+      });
+    }
     AR.addEventListener("click", tocou);
     AR.addEventListener("pointerdown", arrastaIni); AR.addEventListener("pointermove", arrastaMov);
     AR.addEventListener("pointerup", arrastaFim); AR.addEventListener("pointercancel", arrastaFim);

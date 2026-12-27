@@ -115,3 +115,16 @@ t("girar com o dedo: arrastar para o lado troca o acessório; um toque simples n
   verdade(d.querySelector("[data-nuvem]").getAttribute("data-sel") === s2, "movimento mais vertical que horizontal é rolagem da página, não giro");
   const css = ler("css/premium.css"); verdade(/\.nv-ar\{[^}]*touch-action:pan-y/.test(css), "falta touch-action: pan-y (senão a página não rola com o dedo no celular)");
 });
+
+t("nuvem: se o sistema pede 'reduzir movimento', avisa e o botão 'Ativar animação' liga o giro suave neste aparelho", () => {
+  const reduzido = (w) => { w.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} }); };
+  const a = carregar("home", { antes: reduzido });
+  const rm = a.doc.querySelector(".nv-rm");
+  verdade(rm && !rm.hidden && /Ativar animação/.test(rm.textContent), "o aviso deve aparecer quando o sistema reduz o movimento");
+  rm.click();
+  verdade(rm.hidden, "o aviso some depois de ativar");
+  igual(a.w.localStorage.getItem("djf-anim"), "1");
+  const b = carregar("home", { antes: (w) => { w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} }); } });
+  verdade(b.doc.querySelector(".nv-rm").hidden, "sem 'reduzir movimento' o aviso não aparece");
+  igual(a.erros.length + b.erros.length, 0, a.erros.concat(b.erros).join(" | "));
+});
