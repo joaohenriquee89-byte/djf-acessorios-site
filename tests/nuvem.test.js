@@ -72,7 +72,7 @@ t("nuvem: acessível (botões reais, rótulos) e respeita 'reduzir movimento'", 
   for (const c of a.doc.querySelectorAll(".nv-c")) { igual(c.tagName, "BUTTON"); verdade(/ver como fica/.test(c.getAttribute("aria-label")), "rótulo ausente"); }
   const js = ler("js/nuvem.js");
   verdade(/prefers-reduced-motion/.test(js) && /reduz\(\) \|\| !window\.requestAnimationFrame/.test(js), "deve respeitar reduzir movimento");
-  verdade(!/setInterval/.test(js), "sem temporizador: só rolagem e toque movem a seção");
+  verdade(!/setInterval/.test(js), "sem temporizador: só o dedo move a seção");
   const b = carregar("home", { antes: (w) => { w.matchMedia = () => ({ matches: true }); } });
   verdade(b.doc.querySelector("[data-nuvem]").classList.contains("ready"), "no modo reduzido deve ficar pronto sem animar");
 });
@@ -84,24 +84,16 @@ t("nuvem: sem dependências externas, sem script inline, sem cor fora da paleta"
   verdade(!/#39ff14/i.test(css + js), "cor fora da paleta");
   verdade(/<script[^>]*src="js\/nuvem\.js"[^>]*defer/.test(ler("index.html")));
 });
-t("nuvem: a rolagem escolhe o acessório (0 no começo, último no fim, só avança)", () => {
-  const a = carregar("home");
-  const pr = (top) => a.avaliar(`nuvemProgress(${top},2400,700,64)`);
-  igual(pr(200), 0); igual(pr(64), 0); igual(pr(64 - 1700), 1); verdade(pr(-500) > 0 && pr(-500) < 1);
-  igual(a.avaliar("nuvemIndex(0,7)"), 0); igual(a.avaliar("nuvemIndex(1,7)"), 6); igual(a.avaliar("nuvemIndex(0.5,7)"), 3);
-  let ant = 0;
-  for (let i = 0; i <= 100; i++) { const n = a.avaliar(`nuvemIndex(${i / 100},7)`); verdade(n >= ant && n <= 6, "índice só pode crescer até 6"); ant = n; }
-});
-t("nuvem: fica fixa na tela só com CSS sticky (sem sequestrar a rolagem) e curta", () => {
+t("nuvem: independente da rolagem — não prende a página, não troca sozinha ao rolar", () => {
   const css = ler("css/styles.css"), js = ler("js/nuvem.js");
-  verdade(/\.nvs \.nv-st\{position:sticky/.test(css), "palco deve usar position:sticky");
-  const m = css.match(/height:calc\(var\(--sh\) \+ (\d+)svh\)/);
-  verdade(m && parseInt(m[1], 10) <= 220, "rolagem fixa longa demais: " + (m && m[1]));
-  verdade(!/preventDefault|scrollTo\(|scrollBy\(|wheel|touchmove/.test(js), "não pode sequestrar a rolagem");
+  verdade(!/position:sticky/.test((css.match(/\.nvs[^{]*\{[^}]*\}/g) || []).join("")), "a seção do topo não pode ficar grudada");
   const nvs = (css.match(/\.nvs\{[^}]*\}/) || [""])[0];
-  verdade(nvs && !/overflow/.test(nvs), "a faixa alta (.nvs) não pode ter overflow, senão o sticky quebra");
+  verdade(/height:var\(--sh\)\}/.test(nvs), "a seção deve ter só a altura de uma tela");
+  verdade(!/preventDefault|scrollTo\(|scrollBy\(|wheel|touchmove/.test(js), "não pode sequestrar a rolagem");
+  verdade(!/nuvemProgress|nuvemIndex|escolher\(i\);\s*\}\s*\n\s*\}/.test(js) , "não pode haver troca ligada à rolagem");
+  const a = carregar("home"); const antes = a.doc.querySelector("[data-nuvem]").getAttribute("data-sel");
+  a.w.dispatchEvent(new a.w.Event("scroll")); igual(a.doc.querySelector("[data-nuvem]").getAttribute("data-sel"), antes, "rolar a página não pode trocar o acessório");
 });
-
 t("girar com o dedo: arrastar para o lado troca o acessório; um toque simples não é arrasto", () => {
   const a = carregar("home", { antes: (w) => { w.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} }); } });
   const d = a.doc, ar = d.querySelector(".nv-ar"), w = a.w;

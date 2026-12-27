@@ -212,8 +212,8 @@ html.acende header .logo i{animation:logoOn .5s linear both}
 @keyframes logoOn{0%{color:#1b3300;text-shadow:none}14%{color:var(--g);text-shadow:0 0 6px #9aff00cc,0 0 22px #9aff0088}24%{color:#1b3300;text-shadow:none}38%{color:var(--g);text-shadow:0 0 6px #9aff00cc,0 0 22px #9aff0088}48%{color:#1b3300;text-shadow:none}62%,100%{color:var(--g);text-shadow:0 0 0 #9aff0000}}
 
 /* v1.3 · "Escolha o seu acessório" — topo da home: celular fixo + nuvem de ícones; a rolagem troca o acessório */
-.nvs{position:relative;--hh:calc(64px + env(safe-area-inset-top,0px));--bar:0px;--sh:max(calc(100vh - var(--hh) - var(--bar)),540px);--sh:max(calc(100svh - var(--hh) - var(--bar)),540px);height:calc(var(--sh) + 190vh);height:calc(var(--sh) + 190svh)}
-.nvs .nv-st{position:sticky;top:var(--hh);height:var(--sh);overflow:hidden;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(46% 50% at 50% 42%,#9aff0030,transparent 72%),radial-gradient(60% 40% at 50% 112%,#9aff0014,transparent 70%),var(--bg);--AH:max(236px,min(calc(var(--sh) - 348px),560px));--AW:min(calc(100vw - 32px),calc(var(--AH) * .92),620px)}
+.nvs{position:relative;--hh:calc(64px + env(safe-area-inset-top,0px));--bar:0px;--sh:max(calc(100vh - var(--hh) - var(--bar)),540px);--sh:max(calc(100svh - var(--hh) - var(--bar)),540px);height:var(--sh)}
+.nvs .nv-st{position:relative;height:var(--sh);overflow:hidden;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(46% 50% at 50% 42%,#9aff0030,transparent 72%),radial-gradient(60% 40% at 50% 112%,#9aff0014,transparent 70%),var(--bg);--AH:max(236px,min(calc(var(--sh) - 348px),560px));--AW:min(calc(100vw - 32px),calc(var(--AH) * .92),620px)}
 .nv-in{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
 .nv-hd .eb{justify-content:center}
 .nv-hd h1{max-width:none;font-size:clamp(24px,5.6vw,50px);line-height:1;letter-spacing:-.035em;margin:4px 0 0}

@@ -1,6 +1,6 @@
-/* Topo da home — celular fixo no centro e 7 ícones girando em volta (nuvem 3D leve, sem bibliotecas).
-   A seção fica "grudada" na tela enquanto a página rola (CSS sticky, rolagem normal do navegador): a cada trecho
-   da rolagem o próximo acessório vem para a frente e se junta ao celular desenhado. Tocar num ícone escolhe na hora.
+/* Topo da home — celular no centro e 7 ícones girando em volta (nuvem 3D leve, sem bibliotecas).
+   É uma seção de UMA tela, independente da rolagem: a página rola normalmente por cima e por baixo.
+   Quem escolhe o acessório é o dedo: arrastar para o lado gira a nuvem (encaixa no mais próximo) e tocar num ícone escolhe na hora.
    O painel mostra nome, para que serve, preço real do catálogo e botões (Ver produto / WhatsApp). Sem fotos: só ícones
    e desenho em SVG. Respeita prefers-reduced-motion. Só na home. */
 (function () {
@@ -45,7 +45,7 @@
   }
 
   /* O celular (vidro, titânio, ilha, reflexo) e as sete peças que se juntam a ele (cada <g class="a a-..."> aparece quando o acessório é escolhido).
-     Tudo em SVG estático: o "3D" é só uma inclinação por CSS ligada à rolagem (transform, sem filtro caro), leve para o iPhone. */
+     Tudo em SVG estático: o "3D" é só uma leve inclinação por CSS ligada ao giro (transform, sem filtro caro), leve para o iPhone. */
   function celular() {
     return '<svg class="nv-sv" viewBox="0 0 360 560" aria-hidden="true" focusable="false"><defs>' +
       '<linearGradient id="nvf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a9a9a"/><stop offset=".22" stop-color="#2b2b2b"/><stop offset=".5" stop-color="#6c6c6c"/><stop offset=".78" stop-color="#1c1c1c"/><stop offset="1" stop-color="#8a8a8a"/></linearGradient>' +
@@ -81,7 +81,7 @@
       return '<button type="button" class="nv-c" data-i="' + n + '" aria-pressed="' + (n === 0 ? "true" : "false") + '" aria-label="' + esc(it.k.rot) + ': ver como fica no celular"><span class="nv-ic">' + icone(it.k.k) + '</span><span class="nv-lb">' + esc(it.k.rot) + "</span></button>";
     }).join("");
     return '<section class="nvs" data-nuvem data-sel="' + its[0].k.k + '" aria-label="DJF Acessórios"><div class="nv-st" data-flux="hero"><div class="w nv-in">' +
-      '<div class="nv-hd"><div class="eb">DJF Acessórios</div><h1>Proteção que acompanha o <em>seu ritmo.</em></h1><p class="nv-cap">Arraste para girar, role a página ou toque num ícone.</p></div>' +
+      '<div class="nv-hd"><div class="eb">DJF Acessórios</div><h1>Proteção que acompanha o <em>seu ritmo.</em></h1><p class="nv-cap">Arraste para girar ou toque num ícone.</p></div>' +
       '<div class="nv-ar"><div class="nv-ph">' + celular() + "</div>" + chips + '</div><div class="nv-pw">' + painel(its[0]) + "</div></div></div></section>";
   };
 
@@ -90,12 +90,7 @@
   var YS = [-0.3, 0.2, -0.06, 0.34, -0.36, 0.08, 0.3]; /* alturas (fração da meia-altura) de cada ícone na órbita */
   var reduz = function () { try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; } };
   var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
-  var EL = null, ST = null, AR = null, CH = [], ITS = [], N = 0, sel = 0, rot = 0, rotT = 0, raf = 0, tick = 0, scrI = -1, A = 0, H = 0, ligado = false;
-
-  /* Progresso da rolagem dentro da seção: 0 quando ela gruda no topo, 1 quando está prestes a soltar. */
-  window.nuvemProgress = function (top, h, stageH, hh) { return clamp((hh - top) / ((h - stageH) || 1), 0, 1); };
-  /* Qual acessório (0 a N-1) fica à frente para um progresso p. */
-  window.nuvemIndex = function (p, n) { return Math.min(n - 1, Math.floor(p * n)); };
+  var EL = null, ST = null, AR = null, CH = [], ITS = [], N = 0, sel = 0, rot = 0, rotT = 0, raf = 0, tick = 0, A = 0, H = 0, ligado = false;
 
   function medir() {
     if (!AR) return; var r = AR.getBoundingClientRect(); A = r.width; H = r.height;
@@ -103,6 +98,7 @@
   }
   function posicionar() {
     if (!CH.length) return;
+    EL.style.setProperty("--p", (0.5 + 0.5 * Math.sin(rot)).toFixed(3)); /* o celular vira um pouco junto com o giro (só transform, sem layout) */
     var rx = Math.max(0, A / 2 - 36), ry = Math.max(0, H / 2 - 46);
     for (var i = 0; i < N; i++) {
       var th = rot + i * TAU / N, z = Math.cos(th), t = (z + 1) / 2, s = (0.8 + 0.25 * t) * (i === sel ? 1.16 : 1);
@@ -169,20 +165,15 @@
     if (m !== sel) trocar(m);
     girarAte();
   }
-  /* Troca de acessório só quando a rolagem passa para um novo trecho; um toque vale até a próxima mudança de trecho. */
-  function rolagem() {
+  /* A animação NÃO depende da rolagem da página: quem escolhe é o dedo (arrastar ou tocar). A rolagem só serve para
+     esconder os botões flutuantes enquanto o painel (que já tem WhatsApp) está na tela. */
+  function visivel() {
     tick = 0;
-    if (!EL || !ST || !EL.isConnected || !N) return;
+    if (!EL || !EL.isConnected) return;
     var r = EL.getBoundingClientRect(); if (!r.height) return;
-    var hh = parseFloat(window.getComputedStyle(ST).top) || 64;
-    /* Enquanto a seção está na tela, esconde os botões flutuantes (o painel já tem WhatsApp); eles voltam no resto do site. */
-    document.documentElement.classList.toggle("nv-on", r.bottom > hh + ST.offsetHeight * 0.6);
-    var pr = window.nuvemProgress(r.top, r.height, ST.offsetHeight, hh);
-    EL.style.setProperty("--p", pr.toFixed(3)); /* inclina o celular e move o reflexo conforme a rolagem (só transform, sem layout) */
-    var i = window.nuvemIndex(pr, N);
-    if (i !== scrI) { scrI = i; escolher(i); }
+    document.documentElement.classList.toggle("nv-on", r.bottom > 80 + r.height * 0.4 && r.top < window.innerHeight * 0.5);
   }
-  function agenda() { if (!tick) tick = window.requestAnimationFrame ? requestAnimationFrame(rolagem) : (rolagem(), 0); }
+  function agenda() { if (!tick) tick = window.requestAnimationFrame ? requestAnimationFrame(visivel) : (visivel(), 0); }
   function tocou(e) {
     if (Date.now() - foiArrasto < 400) return;
     var b = e.target.closest ? e.target.closest(".nv-c") : null; if (!b || !EL.contains(b)) return;
@@ -195,12 +186,12 @@
     EL = document.querySelector("[data-nuvem]"); if (!EL) { document.documentElement.classList.remove("nv-on"); return; }
     ST = EL.querySelector(".nv-st"); AR = EL.querySelector(".nv-ar"); CH = EL.querySelectorAll(".nv-c"); ITS = dados(); N = Math.min(CH.length, ITS.length);
     if (!N) return;
-    sel = 0; scrI = -1; medir(); alvo();
+    sel = 0; medir(); alvo();
     AR.addEventListener("click", tocou);
     AR.addEventListener("pointerdown", arrastaIni); AR.addEventListener("pointermove", arrastaMov);
     AR.addEventListener("pointerup", arrastaFim); AR.addEventListener("pointercancel", arrastaFim);
-    if (reduz() || !window.requestAnimationFrame) { rot = rotT; posicionar(); EL.classList.add("ready"); rolagem(); }
-    else { rot = rotT - 1.7; posicionar(); EL.classList.add("ready"); raf = requestAnimationFrame(quadro); rolagem(); }
+    if (reduz() || !window.requestAnimationFrame) { rot = rotT; posicionar(); EL.classList.add("ready"); visivel(); }
+    else { rot = rotT - 1.7; posicionar(); EL.classList.add("ready"); raf = requestAnimationFrame(quadro); visivel(); }
     if (!ligado) {
       ligado = true;
       window.addEventListener("scroll", agenda, { passive: true });
