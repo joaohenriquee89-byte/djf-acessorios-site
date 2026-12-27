@@ -1,7 +1,7 @@
 const { t, igual, verdade } = require("./helpers/harness");
 const { carregar, ler } = require("./helpers/site");
 
-t("FluxLines só nos 3 locais: hero, Curadoria/Tecnologia e rodapé", () => {
+t("favos hexagonais só nos 3 locais: hero, Curadoria/Tecnologia e rodapé", () => {
   const a = carregar("home");
   igual([...a.doc.querySelectorAll("[data-flux]")].map((e) => e.getAttribute("data-flux")).sort().join(","), "footer,hero,tech");
   for (const r of ["loja", "contato", "sobre", "produto-" + a.avaliar("P[0].id"), "loja-capinhas"]) {
@@ -16,9 +16,10 @@ t("efeito nunca é fundo fixo da página", () => {
   verdade(/\.fx\{[^}]*pointer-events:none/.test(css), "canvas bloqueando cliques");
 });
 t("sem bibliotecas externas e com proteções de desempenho", () => {
-  const js = ler("js/fluxlines.js");
+  const js = ler("js/hexgrid.js");
   verdade(!/https?:\/\//.test(js.replace(/\/\*[\s\S]*?\*\//g, "")), "URL externa");
-  for (const k of ["prefers-reduced-motion", "IntersectionObserver", "visibilitychange", "webglcontextlost", "loseContext", "FLUX"]) verdade(js.includes(k), "falta: " + k);
+  for (const k of ["prefers-reduced-motion", "IntersectionObserver", "visibilitychange", "FLUX", "clearTimeout", "disconnect"]) verdade(js.includes(k), "falta: " + k);
+  verdade(!/webgl/i.test(js), "não deve usar WebGL");
 });
 t("paleta oficial presente e verde antigo removido do CSS de uso", () => {
   const css = ler("css/styles.css");
@@ -37,4 +38,18 @@ t("categorias em destaque aparecem primeiro na home", () => {
   igual(k.slice(0, 7).join(","), a.avaliar("DEST_CAT").join(","));
   igual(k.length, 13);
   verdade(a.doc.querySelectorAll(".card.ct.f").length === 7);
+});
+
+t("favos: cor verde neon da paleta, 3 locais configurados e sem custo parado", () => {
+  const js = ler("js/hexgrid.js");
+  verdade(js.includes('"154,255,0"'), "cor #9AFF00 ausente");
+  for (const k of ["hero", "tech", "footer"]) verdade(new RegExp(k + ": \\{ op:").test(js), "falta preset " + k);
+  verdade(/alguma && !document\.hidden/.test(js), "o laço deve parar quando nada está aceso");
+  verdade(/if \(reduz \|\| i\.amb/.test(js), "acendimento sozinho deve respeitar reduzir movimento");
+});
+t("favos: fluxSync liga ao DOM sem erro, mesmo sem canvas (jsdom)", () => {
+  const a = carregar("home");
+  a.avaliar("fluxSync()");
+  for (const r of ["loja", "contato", "home"]) { a.w.location.hash = r; a.avaliar("route()"); }
+  igual(a.erros.length, 0, a.erros.join(" | "));
 });
