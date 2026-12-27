@@ -1,16 +1,17 @@
 const { t, igual, verdade } = require("./helpers/harness");
 const { carregar, ler } = require("./helpers/site");
 
-const IDS = ["cp-tecido-preto", "pel-ceramics", "fone-kap9", "pb-agold-225", "sw-peje", "cab-usbc", "carr-turbo"];
-const ROT = ["Capinha", "Película", "Fone", "Power bank", "Smartwatch", "Cabo", "Carregador"];
+const CATS = ["capinhas", "peliculas", "headphones", "eletronicos", "smartwatches", "cabos", "carregadores"];
+const ROT = ["Capas", "Películas", "Headphones", "Power bank", "Smartwatch", "Cabos", "Carregador"];
+const NOMES = ["Capas premium", "Películas", "Headphones", "Power bank", "Smartwatches", "Cabos", "Carregadores completos"];
 const WAS = { PE: "5581999216309", AL: "5582999025126" };
 
-t("nuvem: 7 acessórios, todos produtos reais do catálogo (sem foto, só ícones)", () => {
+t("nuvem: 7 categorias reais do catálogo (sem foto, só ícones)", () => {
   const a = carregar("home");
   const chips = [...a.doc.querySelectorAll(".nv-c")];
   igual(chips.length, 7);
   igual(chips.map((c) => c.querySelector(".nv-lb").textContent).join(","), ROT.join(","));
-  for (const id of IDS) verdade(a.avaliar(`P.some(function(p){return p.id==="${id}"})`), "produto fora do catálogo: " + id);
+  for (const c of CATS) verdade(a.avaliar(`P.some(function(p){return p.c==="${c}"})`), "categoria sem produtos: " + c);
   igual(a.doc.querySelectorAll("[data-nuvem] img").length, 0, "a seção não pode usar foto de produto");
   igual(a.doc.querySelectorAll("[data-nuvem] svg.nv-sv .a").length, 7, "faltam camadas do acessório no celular");
   igual(a.erros.length, 0, a.erros.join(" | "));
@@ -33,36 +34,40 @@ t("nuvem: só na home; película e kit antigos não existem mais", () => {
   for (const r of ["loja", "contato", "garantia", "produto-pb-35"]) { a.w.location.hash = r; a.avaliar("route()"); igual(a.doc.querySelectorAll("[data-nuvem]").length, 0, "apareceu em #" + r); }
   igual(a.erros.length, 0, a.erros.join(" | "));
 });
-t("nuvem: painel com nome, para que serve, preço real e dois botões; começa na capinha", () => {
+const minCat = (a, c) => a.avaliar(`Math.min.apply(null,P.filter(function(p){return p.c==="${c}"&&!esgot(p)}).map(pv))`);
+t("nuvem: painel só com o nome da categoria, 'a partir de' o menor preço real e dois botões; começa em capas", () => {
   const a = carregar("home");
   const pn = a.doc.querySelector(".nv-pn"), el = a.doc.querySelector("[data-nuvem]");
   igual(el.getAttribute("data-sel"), "capinha");
-  const p = a.avaliar('P.filter(function(p){return p.id==="cp-tecido-preto"})[0]');
-  verdade(pn.textContent.includes(p.n) && pn.textContent.includes(p.d), "faltam nome e descrição reais");
-  verdade(pn.querySelector(".nv-pr").textContent.replace(/\s/g, " ").includes(a.avaliar(`money(${p.p})`).replace(/\s/g, " ")), "preço diferente do catálogo");
-  verdade(pn.querySelector('a[href="#produto-cp-tecido-preto"]'), "falta Ver produto");
+  igual(pn.querySelector(".nv-n").textContent, "Capas premium");
+  const pr = pn.querySelector(".nv-pr").textContent.replace(/\s/g, " ");
+  verdade(/a partir de/.test(pr) && pr.includes(a.avaliar(`money(${minCat(a, "capinhas")})`).replace(/\s/g, " ")), "preço deve ser o menor da categoria: " + pr);
+  igual(pn.querySelector(".nv-d"), null, "não mostra descrição de produto específico");
+  igual(pn.querySelector('a[href^="#produto-"]'), null, "não aponta para um produto específico");
+  verdade(pn.querySelector('a[href="#loja-capinhas"]'), "Ver produtos deve abrir a categoria");
   verdade(pn.querySelector('a[href^="https://wa.me/' + WAS.PE + '?text="]'), "falta WhatsApp PE");
   verdade(pn.querySelector('a[href^="https://wa.me/' + WAS.AL + '?text="]'), "falta WhatsApp AL");
 });
-t("nuvem: tocar num ícone troca celular e painel; película mostra 'a partir de'", () => {
+t("nuvem: cada ícone mostra a sua categoria, nome simples e o menor preço real", () => {
   const a = carregar("home", { antes: (w) => { w.matchMedia = () => ({ matches: true }); } }); // movimento reduzido: sem timers
   const el = a.doc.querySelector("[data-nuvem]"), chips = [...a.doc.querySelectorAll(".nv-c")];
-  chips[1].click();
-  igual(el.getAttribute("data-sel"), "pelicula");
-  igual(chips[1].getAttribute("aria-pressed"), "true"); igual(chips[0].getAttribute("aria-pressed"), "false");
-  const pn = a.doc.querySelector(".nv-pn");
-  verdade(/Película de Cerâmica/.test(pn.textContent) && /a partir de/i.test(pn.textContent), "película deve manter 'a partir de'");
-  verdade(pn.querySelector('a[href="#produto-pel-ceramics"]'));
-  chips[6].click();
+  chips.forEach((c, i) => {
+    c.click();
+    const pn = a.doc.querySelector(".nv-pn"), pr = pn.querySelector(".nv-pr").textContent.replace(/\s/g, " ");
+    igual(c.getAttribute("aria-pressed"), "true");
+    igual(pn.querySelector(".nv-n").textContent, NOMES[i]);
+    verdade(/a partir de/.test(pr) && pr.includes(a.avaliar(`money(${minCat(a, CATS[i])})`).replace(/\s/g, " ")), CATS[i] + ": preço " + pr);
+    verdade(pn.querySelector(`a[href="#loja-${CATS[i]}"]`), "Ver produtos de " + CATS[i]);
+    verdade(!/Kapbom|A.GOLD|PEJE|Tecido|Cerâmica/.test(pn.textContent), "nome de produto específico apareceu");
+  });
   igual(el.getAttribute("data-sel"), "carregador");
-  verdade(/Carregador Completo 33W USB-C/.test(a.doc.querySelector(".nv-pn").textContent));
   igual(a.erros.length, 0, a.erros.join(" | "));
 });
 t("nuvem: mensagem do WhatsApp identifica o item, a origem e pede o modelo do celular, sem prometer desconto", () => {
   const a = carregar("home");
   const href = a.doc.querySelector('.nv-pn a[href^="https://wa.me/' + WAS.PE + '"]').getAttribute("href");
   const msg = decodeURIComponent(href.split("?text=")[1]);
-  verdade(/Capa Tecido Preto/.test(msg) && /no site da DJF Acessórios/.test(msg) && /Meu aparelho é:/.test(msg) && /compatibilidade/.test(msg));
+  verdade(/Capas premium/.test(msg) && /a partir de R\$/.test(msg) && /no site da DJF Acessórios/.test(msg) && /Meu aparelho é:/.test(msg) && /compatibilidade/.test(msg));
   verdade(!/desconto|promoção|\d+\s?%/i.test(msg));
   const al = a.doc.querySelector('.nv-pn a[href^="https://wa.me/' + WAS.AL + '"]');
   verdade(al && al.getAttribute("target") === "_blank" && /noopener/.test(al.getAttribute("rel")));

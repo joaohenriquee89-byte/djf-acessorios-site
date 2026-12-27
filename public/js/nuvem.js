@@ -5,15 +5,16 @@
    e desenho em SVG. Respeita prefers-reduced-motion. Só na home. */
 (function () {
   "use strict";
-  /* Produtos reais do catálogo (data/catalogo.csv). Para trocar um item, mude o id. */
+  /* Cada ícone leva a uma CATEGORIA do catálogo (cat = chave em C, em catalog.js). O painel mostra só o nome da categoria e
+     "a partir de" o MENOR preço real entre os produtos disponíveis dela; o cliente vê as opções ao tocar em "Ver produtos". */
   var ITENS = [
-    { k: "capinha", rot: "Capinha", id: "cp-tecido-preto", serve: "Protege o celular no dia a dia." },
-    { k: "pelicula", rot: "Película", id: "pel-ceramics", serve: "Protege a tela contra riscos." },
-    { k: "fone", rot: "Fone", id: "fone-kap9", serve: "Para ouvir música e vídeos com mais conforto." },
-    { k: "powerbank", rot: "Power bank", id: "pb-agold-225", serve: "Carga extra para quando a tomada está longe." },
-    { k: "smartwatch", rot: "Smartwatch", id: "sw-peje", serve: "Um relógio inteligente para o seu pulso." },
-    { k: "cabo", rot: "Cabo", id: "cab-usbc", serve: "Liga o celular à tomada ou ao computador." },
-    { k: "carregador", rot: "Carregador", id: "carr-turbo", serve: "Carregador e cabo no mesmo conjunto, prontos para usar." }
+    { k: "capinha", rot: "Capas", nome: "Capas premium", cat: "capinhas", serve: "Protege o celular no dia a dia." },
+    { k: "pelicula", rot: "Películas", nome: "Películas", cat: "peliculas", serve: "Protege a tela contra riscos." },
+    { k: "fone", rot: "Headphones", nome: "Headphones", cat: "headphones", serve: "Para ouvir música e vídeos com mais conforto." },
+    { k: "powerbank", rot: "Power bank", nome: "Power bank", cat: "eletronicos", serve: "Carga extra para quando a tomada está longe." },
+    { k: "smartwatch", rot: "Smartwatch", nome: "Smartwatches", cat: "smartwatches", serve: "Um relógio inteligente para o seu pulso." },
+    { k: "cabo", rot: "Cabos", nome: "Cabos", cat: "cabos", serve: "Liga o celular à tomada ou ao computador." },
+    { k: "carregador", rot: "Carregador", nome: "Carregadores completos", cat: "carregadores", serve: "Carregador e cabo no mesmo conjunto, prontos para usar." }
   ];
   var IC = {
     capinha: '<rect x="6" y="2.5" width="12" height="19" rx="3.2"/><circle cx="9.8" cy="6.3" r="1.4"/>',
@@ -28,18 +29,21 @@
 
   function dados() {
     var r = [];
-    ITENS.forEach(function (k) { for (var i = 0; i < P.length; i++) if (P[i].id === k.id) { r.push({ k: k, p: P[i] }); break; } });
+    ITENS.forEach(function (k) {
+      var min = 0;
+      for (var i = 0; i < P.length; i++) if (P[i].c === k.cat && !esgot(P[i])) { var v = pv(P[i]); if (!min || v < min) min = v; }
+      if (min) r.push({ k: k, min: min });
+    });
     return r;
   }
-  var preco = function (p) { return (p.ap ? "<small>a partir de</small>" : "") + esc(money(p.p)); };
   function zap(it, loja) {
-    var t = "Olá! Vi o " + it.p.n + " (" + (it.p.ap ? "a partir de " : "") + money(it.p.p) + ") no site da DJF Acessórios e quero confirmar disponibilidade e compatibilidade com o meu celular.\n\nMeu aparelho é: ";
+    var t = "Olá! Quero ver as opções de " + it.k.nome + " (a partir de " + money(it.min) + ") que vi no site da DJF Acessórios e confirmar disponibilidade e compatibilidade com o meu celular.\n\nMeu aparelho é: ";
     return "https://wa.me/" + WAS[loja] + "?text=" + enc(t);
   }
   function painel(it) {
-    return '<div class="nv-pn"><small class="nv-k">' + esc(it.k.rot) + '</small><h3 class="nv-n">' + esc(it.p.n) + '</h3><p class="nv-s">' + esc(it.k.serve) + "</p>" +
-      (it.p.d ? '<p class="nv-d">' + esc(it.p.d) + "</p>" : "") + '<div class="nv-pr">' + preco(it.p) + "</div>" +
-      '<div class="row"><a class="btn o" href="#produto-' + esc(it.p.id) + '">Ver produto</a>' +
+    return '<div class="nv-pn"><h3 class="nv-n">' + esc(it.k.nome) + '</h3><p class="nv-s">' + esc(it.k.serve) + "</p>" +
+      '<div class="nv-pr"><small>a partir de</small>' + esc(money(it.min)) + "</div>" +
+      '<div class="row"><a class="btn o" href="#loja-' + esc(it.k.cat) + '">Ver produtos</a>' +
       '<a class="btn" target="_blank" rel="noopener noreferrer" href="' + zap(it, "PE") + '"><span class="nv-x">Chamar no </span>WhatsApp</a></div>' +
       '<div class="nv-lk"><a href="#loja">Explorar coleção</a><a target="_blank" rel="noopener noreferrer" href="' + zap(it, "AL") + '">ou WhatsApp do Pátio Maceió (AL)</a></div></div>';
   }
