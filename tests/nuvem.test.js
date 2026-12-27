@@ -101,3 +101,20 @@ t("nuvem: fica fixa na tela só com CSS sticky (sem sequestrar a rolagem) e curt
   const nvs = (css.match(/\.nvs\{[^}]*\}/) || [""])[0];
   verdade(nvs && !/overflow/.test(nvs), "a faixa alta (.nvs) não pode ter overflow, senão o sticky quebra");
 });
+
+t("girar com o dedo: arrastar para o lado troca o acessório; um toque simples não é arrasto", () => {
+  const a = carregar("home", { antes: (w) => { w.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} }); } });
+  const d = a.doc, ar = d.querySelector(".nv-ar"), w = a.w;
+  const ev = (tipo, x, y, extra) => { const e = new w.Event(tipo, { bubbles: true, cancelable: true }); const ts = (extra && extra.timeStamp) || 0; Object.defineProperty(e, "timeStamp", { value: ts }); Object.assign(e, { clientX: x, clientY: y, pointerId: 1, isPrimary: true, button: 0 }); ar.dispatchEvent(e); };
+  const sel0 = d.querySelector("[data-nuvem]").getAttribute("data-sel");
+  ev("pointerdown", 100, 100); ev("pointermove", 103, 100, { timeStamp: 16 }); ev("pointerup", 103, 100, { timeStamp: 32 });
+  igual(d.querySelector("[data-nuvem]").getAttribute("data-sel"), sel0, "movimento de 3px não pode girar");
+  ev("pointerdown", 100, 100); ev("pointermove", 160, 102, { timeStamp: 40 }); ev("pointermove", 330, 102, { timeStamp: 80 }); ev("pointerup", 330, 102, { timeStamp: 120 });
+  verdade(d.querySelector("[data-nuvem]").getAttribute("data-sel") !== sel0, "arrastar bastante tem que trocar o acessório");
+  const pn = d.querySelector(".nv-pw").textContent; verdade(/R\$/.test(pn), "o painel segue com preço depois do giro");
+  ev("pointerdown", 100, 100); ev("pointermove", 110, 220, { timeStamp: 40 }); ev("pointerup", 110, 220, { timeStamp: 80 });
+  const s2 = d.querySelector("[data-nuvem]").getAttribute("data-sel");
+  ev("pointerdown", 100, 100); ev("pointermove", 112, 260, { timeStamp: 40 }); ev("pointermove", 260, 262, { timeStamp: 70 }); ev("pointerup", 260, 262, { timeStamp: 90 });
+  verdade(d.querySelector("[data-nuvem]").getAttribute("data-sel") === s2, "movimento mais vertical que horizontal é rolagem da página, não giro");
+  const css = ler("css/premium.css"); verdade(/\.nv-ar\{[^}]*touch-action:pan-y/.test(css), "falta touch-action: pan-y (senão a página não rola com o dedo no celular)");
+});

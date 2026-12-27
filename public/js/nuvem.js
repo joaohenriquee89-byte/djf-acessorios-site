@@ -81,7 +81,7 @@
       return '<button type="button" class="nv-c" data-i="' + n + '" aria-pressed="' + (n === 0 ? "true" : "false") + '" aria-label="' + esc(it.k.rot) + ': ver como fica no celular"><span class="nv-ic">' + icone(it.k.k) + '</span><span class="nv-lb">' + esc(it.k.rot) + "</span></button>";
     }).join("");
     return '<section class="nvs" data-nuvem data-sel="' + its[0].k.k + '" aria-label="DJF Acessórios"><div class="nv-st" data-flux="hero"><div class="w nv-in">' +
-      '<div class="nv-hd"><div class="eb">DJF Acessórios</div><h1>Proteção que acompanha o <em>seu ritmo.</em></h1><p class="nv-cap">Role a página ou toque num ícone.</p></div>' +
+      '<div class="nv-hd"><div class="eb">DJF Acessórios</div><h1>Proteção que acompanha o <em>seu ritmo.</em></h1><p class="nv-cap">Arraste para girar, role a página ou toque num ícone.</p></div>' +
       '<div class="nv-ar"><div class="nv-ph">' + celular() + "</div>" + chips + '</div><div class="nv-pw">' + painel(its[0]) + "</div></div></div></section>";
   };
 
@@ -121,14 +121,53 @@
     if (Math.abs(d) < 0.0015) { rot = rotT; posicionar(); return; }
     rot += d * 0.085; posicionar(); raf = requestAnimationFrame(quadro);
   }
-  function escolher(i) {
-    if (i === sel) return;
+  function trocar(i) { /* muda o acessório escolhido (painel, desenho no celular, aria) sem mexer no giro */
     sel = i; EL.setAttribute("data-sel", ITS[i].k.k);
     for (var j = 0; j < N; j++) CH[j].setAttribute("aria-pressed", j === i ? "true" : "false");
     var pw = EL.querySelector(".nv-pw");
     if (pw) pw.innerHTML = painel(ITS[i]);
+  }
+  function girarAte() { /* anima (ou salta, com movimento reduzido) até o acessório escolhido ficar à frente */
     alvo();
     if (reduz() || !window.requestAnimationFrame) { rot = rotT; posicionar(); } else if (!raf) raf = requestAnimationFrame(quadro);
+  }
+  function escolher(i) { if (i === sel) return; trocar(i); girarAte(); }
+  /* O ícone cujo ângulo está mais perto da posição "à frente" para um giro rt. */
+  function maisPerto(rt) {
+    var m = 0, md = 9;
+    for (var i = 0; i < N; i++) { var d = Math.abs(((rt + i * TAU / N - FRENTE + Math.PI) % TAU + TAU) % TAU - Math.PI); if (d < md) { md = d; m = i; } }
+    return m;
+  }
+  /* Arrastar/deslizar o dedo (ou o mouse) para os lados gira a nuvem; ao soltar, o mais próximo da frente é escolhido.
+     touch-action: pan-y no CSS deixa a rolagem vertical da página funcionar normalmente. */
+  var arr = null, foiArrasto = 0;
+  function arrastaIni(e) {
+    if (e.button > 0 || !e.isPrimary) return;
+    arr = { x: e.clientX, y: e.clientY, rot0: rot, vx: 0, t: e.timeStamp || 0, lx: e.clientX, on: false, id: e.pointerId };
+  }
+  function arrastaMov(e) {
+    if (!arr || e.pointerId !== arr.id) return;
+    var dx = e.clientX - arr.x;
+    if (!arr.on) {
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - arr.y)) return; /* ainda pode ser um toque ou rolagem vertical */
+      arr.on = true; EL.classList.add("gira");
+      try { AR.setPointerCapture(e.pointerId); } catch (x) {}
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    }
+    var k = 2.4 / (A || 320), dt = (e.timeStamp || 0) - arr.t;
+    if (dt > 0) arr.vx = (e.clientX - arr.lx) * k / dt; /* rad/ms */
+    arr.lx = e.clientX; arr.t = e.timeStamp || 0;
+    rot = arr.rot0 + dx * k; rotT = rot; posicionar();
+    var m = maisPerto(rot); if (m !== sel) trocar(m);
+  }
+  function arrastaFim(e) {
+    if (!arr || (e && e.pointerId !== arr.id)) return;
+    var a = arr; arr = null; EL.classList.remove("gira");
+    if (!a.on) return;
+    foiArrasto = Date.now(); /* o "click" que o navegador solta logo depois não deve contar como toque no ícone */
+    var m = maisPerto(rot + clamp(a.vx, -0.006, 0.006) * 220); /* um empurrão rápido vai um pouco mais longe */
+    if (m !== sel) trocar(m);
+    girarAte();
   }
   /* Troca de acessório só quando a rolagem passa para um novo trecho; um toque vale até a próxima mudança de trecho. */
   function rolagem() {
@@ -145,6 +184,7 @@
   }
   function agenda() { if (!tick) tick = window.requestAnimationFrame ? requestAnimationFrame(rolagem) : (rolagem(), 0); }
   function tocou(e) {
+    if (Date.now() - foiArrasto < 400) return;
     var b = e.target.closest ? e.target.closest(".nv-c") : null; if (!b || !EL.contains(b)) return;
     var pw = EL.querySelector(".nv-pw"); if (pw) pw.setAttribute("aria-live", "polite");
     escolher(parseInt(b.getAttribute("data-i"), 10) || 0);
@@ -157,6 +197,8 @@
     if (!N) return;
     sel = 0; scrI = -1; medir(); alvo();
     AR.addEventListener("click", tocou);
+    AR.addEventListener("pointerdown", arrastaIni); AR.addEventListener("pointermove", arrastaMov);
+    AR.addEventListener("pointerup", arrastaFim); AR.addEventListener("pointercancel", arrastaFim);
     if (reduz() || !window.requestAnimationFrame) { rot = rotT; posicionar(); EL.classList.add("ready"); rolagem(); }
     else { rot = rotT - 1.7; posicionar(); EL.classList.add("ready"); raf = requestAnimationFrame(quadro); rolagem(); }
     if (!ligado) {
