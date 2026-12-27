@@ -1,7 +1,7 @@
 {
   // Cloudflare Workers (arquivos estáticos): publica a pasta public/ do site DJF.
   // O "name" precisa ser igual ao nome do projeto no Cloudflare.
-  "name": "djf-acessorios-site",
+  "name": "loja",
   "compatibility_date": "2026-12-27",
   "assets": {
     "directory": "./public",
