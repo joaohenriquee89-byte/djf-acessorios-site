@@ -15,7 +15,7 @@ t("home: barra de confiança, trilhos de produto, seção clara com as duas loja
   const a = carregar("home"), d = a.doc;
   verdade(d.querySelector(".pf") && d.querySelectorAll(".pf .w>div").length === 4, "barra de confiança");
   verdade(d.querySelectorAll(".grid.rail").length === 2, "dois trilhos de produtos");
-  verdade(d.querySelectorAll(".grid.rail .card [data-add]").length >= 8, "cards precisam manter o botão Adicionar");
+  verdade(d.querySelectorAll(".grid.rail .card [data-add]").length >= 6, "cards precisam manter o botão Adicionar");
   const lt = d.querySelector(".lt"); verdade(lt, "seção clara");
   verdade(lt.textContent.includes("Como comprar") && lt.textContent.includes("Guararapes") && lt.textContent.includes("Pátio Maceió"), "textos da seção clara");
   const wa = [...lt.querySelectorAll('a[href^="https://wa.me/"]')].map((x) => x.getAttribute("href"));

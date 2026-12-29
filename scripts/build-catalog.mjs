@@ -24,6 +24,7 @@ function lerCsv(txt) {
   return linhas;
 }
 
+export const OCULTOS = [];
 export function gerar() {
   const { C, SUBS } = vm.runInNewContext(readFileSync(join(raiz, "public/js/catalog.js"), "utf8") + "\n;({C,SUBS})");
   const fotos = {};
@@ -59,10 +60,14 @@ export function gerar() {
     P.push(p);
   });
   if (erros.length) { const e = new Error("Erros em data/catalogo.csv:\n - " + erros.join("\n - ")); e.erros = erros; throw e; }
+  // Produto sem foto real não aparece no site: assim que a foto (<id>.webp) entrar na pasta, ele volta sozinho.
+  const SEM_FOTO = P.filter((p) => !IMG[p.im || p.id]);
+  OCULTOS.length = 0; OCULTOS.push(...SEM_FOTO.map((p) => p.id));
+  if (SEM_FOTO.length) P.splice(0, P.length, ...P.filter((p) => IMG[p.im || p.id]));
   return "/* ARQUIVO GERADO. Não edite aqui.\n   Edite data/catalogo.csv (produtos) ou adicione fotos em public/assets/img/products/<id>.webp e rode: npm run build:catalog */\n"
     + "const IMG=" + JSON.stringify(IMG) + ";\nconst P=[\n" + P.map((p) => JSON.stringify(p)).join(",\n") + "\n];\n";
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  try { const out = gerar(); writeFileSync(SAIDA, out); console.log("catalog-data.js gerado:", (out.match(/\n\{"id"/g) || []).length, "produtos"); }
+  try { const out = gerar(); writeFileSync(SAIDA, out); if (OCULTOS.length) console.log("Ocultos por falta de foto (" + OCULTOS.length + "): " + OCULTOS.join(", ")); console.log("catalog-data.js gerado:", (out.match(/\n\{"id"/g) || []).length, "produtos"); }
   catch (e) { console.error(e.message); process.exit(1); }
 }

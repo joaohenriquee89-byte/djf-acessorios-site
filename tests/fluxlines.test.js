@@ -29,6 +29,6 @@ t("FLUX.ativo=false desliga o efeito (config)", () => verdade(/const FLUX=\{ativ
 t("categorias em destaque aparecem primeiro na home", () => {
   const a = carregar("home"); const k = [...a.doc.querySelectorAll(".card.ct")].map((e) => e.getAttribute("href").slice(6));
   igual(k.slice(0, 7).join(","), a.avaliar("DEST_CAT").join(","));
-  igual(k.length, 13);
+  igual(k.length, 12); // "Hub" fica oculto enquanto não tiver produto com foto
   verdade(a.doc.querySelectorAll(".card.ct.f").length === 7);
 });
