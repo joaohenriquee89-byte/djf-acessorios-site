@@ -2,10 +2,12 @@ id;categoria;linha;nome;preco;a_partir_de;premium;entrada;novo;estoque;promocao;
 pel-3d;peliculas;vidro;Película de Vidro 3D;49,9;sim;;;;;;;;;Película de vidro 3D com alta transparência e sensibilidade ao toque.
 pel-camera;peliculas;vidro;Protetor de Câmera iPhone 17 Pro Max;69,9;;;;;;;;;;Protetor de lentes AR+AF para iPhone 17 Pro Max, nas cores laranja e prata.
 pel-ceramics;peliculas;ceramica;Película de Cerâmica;99,9;sim;;;;;;;;;Película Film Ceramics para iPhone 16 Pro Max e 17 Pro Max, nas versões privacidade, HD e 3D.
-pel-hidrogel;peliculas;hidrogel;Película de Hidrogel;149,9;sim;sim;;;;;;;;Película de hidrogel com corte automático, disponível nas versões lisa e fosca.
-pel-priv;peliculas;privacidade;Vidro 3D Privacidade;99,9;sim;;;;;;;;;Película de vidro 3D com bloqueio lateral de visão, para proteger o que é seu.
+pel-hidrogel;peliculas;hidrogel;Película de Hidrogel Lisa (HD);99,9;;sim;;;;;;;;Película de hidrogel lisa (HD) com corte automático.
+pel-hidrogel-fosca;peliculas;hidrogel;Película de Hidrogel Fosca;99,9;;sim;;;;;;;;Película de hidrogel fosca com corte automático.
+pel-priv;peliculas;privacidade;Vidro 3D Privacidade;69,9;;;;;;;;;;Película de vidro 3D com bloqueio lateral de visão, para proteger o que é seu.
 pel-cer-priv;peliculas;privacidade;Cerâmica Privacidade;149,9;sim;sim;;;;;;pel-ceramics;;Película de cerâmica com bloqueio lateral de visão.
-pel-hid-priv;peliculas;privacidade;Hidrogel Privacidade;199,9;sim;sim;;;;;;;;Película de hidrogel com bloqueio lateral de visão.
+pel-hid-priv;peliculas;privacidade;Película de Hidrogel Lisa com Privacidade;99,9;;sim;;;;;;;;Película de hidrogel lisa com bloqueio lateral de visão.
+pel-hidrogel-fosca-priv;peliculas;privacidade;Película de Hidrogel Fosca com Privacidade;99,9;;sim;;;;;;;;Película de hidrogel fosca com bloqueio lateral de visão.
 cp-silicone-vinho;capinhas;premium;Capa Silicone Vinho;99,9;;;;;;;;;;Capa em silicone, na cor vinho.
 cp-tecido-marrom;capinhas;premium;Capa Tecido Marrom;119,9;;;;;;;;;;Capa com acabamento em tecido, na cor marrom.
 cp-tecido-preto;capinhas;premium;Capa Tecido Preto;119,9;;;;;;;;;;Capa com acabamento em tecido, na cor preta.
