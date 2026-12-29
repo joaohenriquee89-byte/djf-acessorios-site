@@ -36,6 +36,8 @@ cab-c-lightning;cabos;;Cabo Tipo C para Lightning;119,9;;;;;;;;;;Cabo Tipo-C par
 cab-c-c;cabos;;Cabo Tipo C para Tipo C;149,9;;sim;;;;;;;;Cabo Tipo-C para Tipo-C com carregamento PD de 60 W.
 carr-33-lt;carregadores;;Carregador Completo 33W Lightning;149,9;;;sim;;;;;;;Conjunto com carregador de 33 W e cabo Lightning.
 carr-45-lt;carregadores;;Carregador Completo 45W USB-C para Lightning;199,9;;;;;;;;;;Conjunto com carregador de 45 W e cabo USB-C para Lightning.
+fonte-turbo-usbc;carregadores;;Fonte de Parede Turbo USB-C;119,9;;;;;;;;;;Fonte de parede com entrada USB-C, PD 3.0 e chip inteligente para carregamento rápido.
+fonte-turbo-usb;carregadores;;Fonte de Parede Turbo USB;89,9;;;;;;;;;;Fonte de parede com entrada USB, QC 4.0 e chip inteligente para carregamento rápido.
 carr-turbo;carregadores;;Carregador Completo 33W USB-C;149,9;;;;;;;;;;Conjunto com carregador de 33 W e cabo Tipo-C.
 carr-45;carregadores;;Carregador Completo 45W USB-C para USB-C;199,9;;;;;;;;;;Conjunto com carregador de 45 W com duas saídas e cabo USB-C para USB-C.
 sw-duas-pulseiras;smartwatches;;Smartwatch 1,28” com 2 Pulseiras;299,9;;sim;;;;;;;2 pulseiras;Smartwatch com tela de 1,28 polegada, resistência 1 ATM e até 7 dias de autonomia, com duas pulseiras.
