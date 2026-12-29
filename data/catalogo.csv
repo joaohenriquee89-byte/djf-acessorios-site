@@ -5,7 +5,8 @@ pel-ceramics;peliculas;ceramica;Película de Cerâmica;99,9;sim;;;;;;;;;Películ
 pel-hidrogel;peliculas;hidrogel;Película de Hidrogel Lisa (HD);99,9;;sim;;;;;;;;Película de hidrogel lisa (HD) com corte automático.
 pel-hidrogel-fosca;peliculas;hidrogel;Película de Hidrogel Fosca;99,9;;sim;;;;;;;;Película de hidrogel fosca com corte automático.
 pel-priv;peliculas;privacidade;Vidro 3D Privacidade;69,9;;;;;;;;;;Película de vidro 3D com bloqueio lateral de visão, para proteger o que é seu.
-pel-cer-priv;peliculas;privacidade;Cerâmica Privacidade;149,9;sim;sim;;;;;;pel-ceramics;;Película de cerâmica com bloqueio lateral de visão.
+pel-cer-priv;peliculas;privacidade;Cerâmica Privacidade;149,9;sim;sim;;;;;;;;Película de cerâmica com bloqueio lateral de visão.
+pel-ceramica-fosca;peliculas;ceramica;Película de Cerâmica Fosca;79,9;;;;;;;;;;Película de cerâmica com acabamento fosco, que reduz reflexos e marcas de digitais.
 pel-hid-priv;peliculas;privacidade;Película de Hidrogel Lisa com Privacidade;99,9;;sim;;;;;;;;Película de hidrogel lisa com bloqueio lateral de visão.
 pel-hidrogel-fosca-priv;peliculas;privacidade;Película de Hidrogel Fosca com Privacidade;99,9;;sim;;;;;;;;Película de hidrogel fosca com bloqueio lateral de visão.
 cp-silicone-vinho;capinhas;premium;Capa Silicone Vinho;99,9;;;;;;;;;;Capa em silicone, na cor vinho.
