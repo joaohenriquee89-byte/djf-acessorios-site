@@ -20,6 +20,7 @@ const svg=c=>`<svg viewBox="0 0 120 120">${A[c]}</svg>`;
 const hoje=()=>new Date().toISOString().slice(0,10);
 const emPromo=p=>p.promo>0&&p.promo<p.p&&(!p.ate||p.ate>=hoje());
 const pv=p=>emPromo(p)?p.promo:p.p;
+const PARC_MIN=50,PARC_MAX=6,parcela=v=>{const n=Math.min(PARC_MAX,Math.floor(v/PARC_MIN+1e-9));return n>=2?"ou "+n+"x de "+money(v/n)+" sem juros":""};
 const esgot=p=>p.est===0,poucas=p=>p.est>0&&p.est<=3;
 const im=p=>IMG[p.id]||IMG[p.im]||null;
 const SUBS={peliculas:{vidro:"Vidro",ceramica:"Cerâmica",hidrogel:"Hidrogel",privacidade:"Privacidade"},capinhas:{premium:"Premium",exclusiva:"Design exclusivo",carbono:"Fibra de carbono",couro:"Couro premium",magsafe:"Compatíveis com MagSafe"},eletronicos:{tradicional:"Tradicional",magsafe:"MagSafe Premium"},fones:{semfio:"Sem fio",comfio:"Com fio"},outros:{caixas:"Caixas de som Bluetooth",adaptadores:"Adaptadores",veiculares:"Carregadores veiculares",tecnologicos:"Acessórios tecnológicos"}};
