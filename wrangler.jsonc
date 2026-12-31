@@ -1,10 +1,14 @@
 {
-  // Cloudflare Workers (arquivos estáticos): publica a pasta public/ do site DJF.
+  // Cloudflare Workers: publica a pasta public/ do site DJF e a função de frete (/api/frete).
   // O "name" precisa ser igual ao nome do projeto no Cloudflare.
+  // Os segredos (MELHORENVIO_TOKEN, CONTATO_EMAIL, ORIGEM_CEP) ficam só no painel do Cloudflare.
   "name": "loja",
+  "main": "worker/index.mjs",
   "compatibility_date": "2026-12-27",
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
     "not_found_handling": "404-page"
   }
 }

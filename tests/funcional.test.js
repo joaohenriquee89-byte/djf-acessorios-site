@@ -1,4 +1,4 @@
-const { t, igual, verdade } = require("./helpers/harness");
+const { t, ta, igual, verdade } = require("./helpers/harness");
 const { carregar } = require("./helpers/site");
 
 const base = carregar("home");
@@ -114,4 +114,85 @@ t("parcelamento aparece no cartão do produto e some quando o preço é 'a parti
   const txt = a.doc.querySelector("#app").textContent;
   verdade(/ou \d+x de R\$\s?[\d.,]+ sem juros/.test(txt), "sem parcelas na listagem");
   verdade(!/com juros/.test(txt));
+});
+
+// ---- Frete (função /api/frete e carrinho) ----
+const worker = require("../worker/index.mjs");
+const ENV = { MELHORENVIO_TOKEN: "tok", CONTATO_EMAIL: "contato@exemplo.com", ORIGEM_CEP: "57000-000" };
+const reqF = (corpo, extra = {}) => new Request("https://loja.exemplo/api/frete", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://loja.exemplo", ...extra }, body: typeof corpo == "string" ? corpo : JSON.stringify(corpo) });
+const OK = { cep: "01310-100", peso: 0.3, c: 20, l: 15, a: 8, valor: 120 };
+t("frete: validar aceita pedido normal e recusa dados absurdos", () => {
+  igual(worker.validar(OK).cep, "01310100");
+  for (const ruim of [null, "x", { ...OK, cep: "123" }, { ...OK, peso: 0 }, { ...OK, peso: 31 }, { ...OK, a: 500 }, { ...OK, valor: -1 }, { ...OK, c: "abc" }, { ...OK, l: 5 }]) igual(worker.validar(ruim), null, JSON.stringify(ruim));
+});
+t("frete: opcoes ignora erro e preço inválido, ordena e usa custom_price", () => {
+  const o = worker.opcoes([
+    { id: 1, name: "PAC", price: "30.00", custom_price: "24.90", custom_delivery_range: { min: 5, max: 8 }, company: { name: "Correios" } },
+    { id: 2, name: "SEDEX", price: "50", delivery_time: 2, company: { name: "Correios" } },
+    { id: 3, name: "X", error: "Serviço indisponível", company: { name: "Y" } }, { id: 4, name: "Z", price: "0" }, null,
+  ]);
+  igual(o.length, 2); igual(o[0].preco, 24.9); igual(o[0].min, 5); igual(o[1].id, "2"); igual(o[1].max, 2);
+  igual(worker.opcoes("lixo").length, 0);
+});
+t("frete: monta a chamada ao Melhor Envio com token, User-Agent e CEP de origem do ambiente", () => {
+  let visto; const falso = (u, init) => { visto = { u, init }; return Promise.resolve({ ok: true, json: () => Promise.resolve([]) }) };
+  worker.cotar(worker.validar(OK), ENV, falso);
+  verdade(visto.u.startsWith("https://melhorenvio.com.br/"));
+  igual(visto.init.headers.Authorization, "Bearer tok");
+  verdade(visto.init.headers["User-Agent"].includes("contato@exemplo.com"));
+  const b = JSON.parse(visto.init.body); igual(b.from.postal_code, "57000000"); igual(b.to.postal_code, "01310100"); igual(b.products[0].weight, 0.3);
+});
+ta("frete: função só aceita POST /api/frete, do próprio site, com segredos configurados", async () => {
+  const rodar = (r, env = ENV) => worker.default.fetch(r, env);
+  igual((await rodar(new Request("https://loja.exemplo/api/frete"))).status, 405);
+  igual((await rodar(reqF(OK, { Origin: "https://outro.site" }))).status, 403);
+  igual((await rodar(reqF(OK), { ...ENV, MELHORENVIO_TOKEN: "" })).status, 503);
+  igual((await rodar(reqF("não é json"))).status, 400);
+  igual((await rodar(reqF({ ...OK, cep: "1" }))).status, 400);
+  igual((await rodar(reqF("x".repeat(3000)))).status, 413);
+});
+const OPCOES = [{ id: "1", empresa: "Correios", servico: "PAC", preco: 24.9, min: 5, max: 8 }, { id: "2", empresa: "Correios", servico: "SEDEX", preco: 40, min: 2, max: 3 }];
+const comFrete = (opcoes, storage) => carregar("home", { antes: (w) => { w.fetch = (u, init) => { (w.__f ||= []).push([u, init]); return Promise.resolve({ ok: true, json: () => Promise.resolve({ opcoes }) }) }; if (storage) storage(w) } });
+const espera = (ms = 30) => new Promise((r) => setTimeout(r, ms));
+const addItem = (a, id, q = 1) => { for (let i = 0; i < q; i++) { a.doc.body.insertAdjacentHTML("beforeend", `<button id="ta${i}" data-add="${id}"></button>`); a.doc.getElementById("ta" + i).click() } };
+const digitaCep = (a, v) => { const c = a.doc.querySelector("#cep"); c.value = v; c.dispatchEvent(new a.w.Event("input", { bubbles: true })) };
+ta("frete no carrinho: CEP vira opções; a escolha entra no total e na mensagem do WhatsApp", async () => {
+  const a = comFrete(OPCOES), p = P.find((x) => x.c === "capinhas" && !x.ap);
+  igual(a.doc.querySelector("#cf").innerHTML, "", "carrinho vazio não mostra entrega");
+  addItem(a, p.id);
+  verdade(a.doc.querySelector('#cf input[value="retirada"]'), "retirada na loja sempre disponível");
+  digitaCep(a, "01310100"); a.doc.querySelector('[data-frete="calc"]').click(); await espera();
+  igual(a.doc.querySelectorAll("#cf .fo").length, 3);
+  const corpo = JSON.parse(a.w.__f[0][1].body); igual(corpo.cep, "01310100"); verdade(corpo.peso > 0 && corpo.valor === p.p);
+  const r = a.doc.querySelector('#cf input[value="1"]'); r.checked = true; r.dispatchEvent(new a.w.Event("change", { bubbles: true }));
+  const ct = a.doc.querySelector("#ct").textContent.replace(/\s/g, " ");
+  verdade(ct.includes("Entrega") && ct.includes("24,90"), "linha de entrega no total: " + ct);
+  const msg = a.avaliar("lastOrder"); verdade(msg.includes("Entrega: Correios PAC, CEP 01310-100") && msg.includes("Total estimado"), msg);
+  igual(a.erros.length, 0, a.erros.join(" | "));
+});
+ta("frete no carrinho: pedido a partir de R$ 299,90 deixa a entrega mais barata grátis", async () => {
+  const p = P.find((x) => x.p >= 100 && !x.ap), a = comFrete(OPCOES); addItem(a, p.id, Math.ceil(300 / p.p));
+  digitaCep(a, "01310100"); a.doc.querySelector('[data-frete="calc"]').click(); await espera();
+  const gratis = [...a.doc.querySelectorAll("#cf .fo")].filter((l) => l.querySelector(".fg2") && !l.querySelector('input[value="retirada"]'));
+  igual(gratis.length, 1); verdade(gratis[0].textContent.includes("PAC"), "a mais barata é a grátis");
+});
+ta("frete no carrinho: CEP inválido e falha da função não quebram o pedido", async () => {
+  const a = carregar("home"); addItem(a, P[0].id);
+  digitaCep(a, "123"); a.doc.querySelector('[data-frete="calc"]').click(); await espera();
+  verdade(a.doc.querySelector("#cf .fe").textContent.includes("8 números"));
+  digitaCep(a, "01310100"); a.doc.querySelector('[data-frete="calc"]').click(); await espera();
+  verdade(a.doc.querySelector("#cf .fe").textContent.includes("Não consegui calcular"), "mensagem de falha");
+  verdade(a.doc.querySelector("#ct [data-order]"), "botão do WhatsApp continua disponível");
+  verdade(a.avaliar("lastOrder").includes("Entrega: a combinar"));
+});
+ta("frete no carrinho: retirada na loja é grátis e vai na mensagem", async () => {
+  const a = carregar("home"); addItem(a, P[0].id);
+  const r = a.doc.querySelector('#cf input[value="retirada"]'); r.checked = true; r.dispatchEvent(new a.w.Event("change", { bubbles: true }));
+  verdade(a.avaliar("lastOrder").includes("Entrega: Retirada na loja"));
+  verdade(a.doc.querySelector("#ct").textContent.includes("Grátis"));
+});
+ta("frete no carrinho: nome e dados da função são tratados como texto (sem HTML)", async () => {
+  const a = comFrete([{ id: "1", empresa: '<img src=x onerror=alert(1)>', servico: "PAC", preco: 20, min: 1, max: 2 }]); addItem(a, P[0].id);
+  digitaCep(a, "01310100"); a.doc.querySelector('[data-frete="calc"]').click(); await espera();
+  verdade(!a.doc.querySelector("#cf img"), "HTML injetado virou elemento");
 });
