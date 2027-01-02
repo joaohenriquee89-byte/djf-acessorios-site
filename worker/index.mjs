@@ -7,9 +7,28 @@
 //   ORIGEM_CEP         CEP de origem dos envios (8 dígitos)
 const API = "https://melhorenvio.com.br/api/v2/me/shipment/calculate";
 const LIM = { peso: [0.01, 30], c: [16, 100], l: [11, 100], a: [2, 100], valor: [0, 10000] };
-const JSON_H = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
+const JSON_H = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
+const MAX_CORPO = 2000;
 
-const resp = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: JSON_H });
+// Lê o corpo do pedido parando assim que passar do limite (não carrega corpo enorme na memória).
+// Devolve o texto, ou null se o corpo for maior que o limite.
+export async function lerCorpo(request, max = MAX_CORPO) {
+  const declarado = Number(request.headers.get("Content-Length"));
+  if (Number.isFinite(declarado) && declarado > max) return null;
+  if (!request.body) return "";
+  const leitor = request.body.getReader(), dec = new TextDecoder();
+  let texto = "", total = 0;
+  for (;;) {
+    const { done, value } = await leitor.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) { try { await leitor.cancel(); } catch {} return null; }
+    texto += dec.decode(value, { stream: true });
+  }
+  return texto + dec.decode();
+}
+
+const resp =(obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: JSON_H });
 const num = (v, [min, max]) => { const n = Number(v); return Number.isFinite(n) && n >= min && n <= max ? n : null; };
 
 // Valida o corpo vindo do site. Devolve { cep, peso, c, l, a, valor } ou null.
@@ -74,8 +93,8 @@ export default {
     if (origem && origem !== url.origin) return resp({ erro: "origem" }, 403);
     if (!env.MELHORENVIO_TOKEN || !env.CONTATO_EMAIL || !/^\d{8}$/.test(String(env.ORIGEM_CEP || "").replace(/\D/g, ""))) return resp({ erro: "indisponivel" }, 503);
     let texto;
-    try { texto = await request.text(); } catch { return resp({ erro: "corpo" }, 400); }
-    if (texto.length > 2000) return resp({ erro: "corpo" }, 413);
+    try { texto = await lerCorpo(request); } catch { return resp({ erro: "corpo" }, 400); }
+    if (texto === null) return resp({ erro: "corpo" }, 413);
     let dados;
     try { dados = validar(JSON.parse(texto)); } catch { dados = null; }
     if (!dados) return resp({ erro: "dados" }, 400);
