@@ -151,7 +151,33 @@ ta("frete: função só aceita POST /api/frete, do próprio site, com segredos c
   igual((await rodar(reqF({ ...OK, cep: "1" }))).status, 400);
   igual((await rodar(reqF("x".repeat(3000)))).status, 413);
 });
-const OPCOES = [{ id: "1", empresa: "Correios", servico: "PAC", preco: 24.9, min: 5, max: 8 }, { id: "2", empresa: "Correios", servico: "SEDEX", preco: 40, min: 2, max: 3 }];
+ta("frete: respostas JSON têm nosniff e sem cache", async () => {
+  const rodar = (r, env = ENV) => worker.default.fetch(r, env);
+  for (const r of [await rodar(new Request("https://loja.exemplo/api/frete")), await rodar(reqF("não é json")), await rodar(reqF(OK, { Origin: "https://outro.site" }))]) {
+    igual(r.headers.get("X-Content-Type-Options"), "nosniff");
+    igual(r.headers.get("Cache-Control"), "no-store");
+  }
+});
+ta("frete: corpo grande é recusado sem ler tudo (Content-Length e corpo em pedaços), contando bytes", async () => {
+  const rodar = (r, env = ENV) => worker.default.fetch(r, env);
+  // 1) Content-Length declarado acima do limite: recusa antes de ler.
+  igual((await rodar(reqF("{}", { "Content-Length": "5000" }))).status, 413);
+  // 2) Corpo em pedaços passando do limite: para de ler no pedaço que estoura.
+  let lidos = 0;
+  const fluxo = new ReadableStream({ pull(c) { lidos++; c.enqueue(new TextEncoder().encode("a".repeat(900))); if (lidos >= 50) c.close(); } });
+  const r = new Request("https://loja.exemplo/api/frete", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://loja.exemplo" }, body: fluxo, duplex: "half" });
+  igual((await rodar(r)).status, 413);
+  verdade(lidos <= 5, "leu pedaços demais: " + lidos);
+  // 3) Limite conta bytes, não letras: 1500 letras com acento passam de 2000 bytes.
+  igual((await rodar(reqF("é".repeat(1500)))).status, 413);
+  // 4) Pedido normal continua funcionando.
+  igual(await worker.lerCorpo(reqF(OK)), JSON.stringify(OK));
+});
+t("cabeçalhos: Permissions-Policy não usa o recurso obsoleto interest-cohort", () => {
+  const h = require("node:fs").readFileSync(require("node:path").join(__dirname, "../public/_headers"), "utf8");
+  verdade(/Permissions-Policy:/.test(h) && !/interest-cohort/.test(h));
+});
+const OPCOES =[{ id: "1", empresa: "Correios", servico: "PAC", preco: 24.9, min: 5, max: 8 }, { id: "2", empresa: "Correios", servico: "SEDEX", preco: 40, min: 2, max: 3 }];
 const comFrete = (opcoes, storage) => carregar("home", { antes: (w) => { w.fetch = (u, init) => { (w.__f ||= []).push([u, init]); return Promise.resolve({ ok: true, json: () => Promise.resolve({ opcoes }) }) }; if (storage) storage(w) } });
 const espera = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 const addItem = (a, id, q = 1) => { for (let i = 0; i < q; i++) { a.doc.body.insertAdjacentHTML("beforeend", `<button id="ta${i}" data-add="${id}"></button>`); a.doc.getElementById("ta" + i).click() } };
